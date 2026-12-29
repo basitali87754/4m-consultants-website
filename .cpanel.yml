@@ -1,5 +1,5 @@
 ---
 deployment:
   tasks:
-    - export DEPLOYPATH=/home/CPANELUSER/public_html/
+    - export DEPLOYPATH=/home3/mconsult/public_html/
     - /bin/cp -f index.html "$DEPLOYPATH"
