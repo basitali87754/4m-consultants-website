@@ -128,5 +128,31 @@ try{
     pdo_db()->prepare("INSERT INTO records(coll,rid,data,updated_at) VALUES('meta','settings',?,datetime('now')) ON CONFLICT(coll,rid) DO UPDATE SET data=excluded.data, updated_at=datetime('now')")->execute([json_encode($s)]);
     echo json_encode(['ok'=>true,'settings'=>$s]); exit;
   }
+  if($action==='potential'){ // demo trial sign-ups (potential customers) — master only
+    if($u['role']!=='master'){ echo json_encode(['ok'=>false,'error'=>'forbidden']); exit; }
+    $dbf = __DIR__.'/../demos/data/demo.sqlite';
+    $empty=['ok'=>true,'leads'=>[],'stats'=>['total'=>0,'active'=>0,'pending'=>0,'cartItems'=>0]];
+    if(!file_exists($dbf)){ echo json_encode($empty); exit; }
+    try{
+      $pdo2=new PDO('sqlite:'.$dbf);
+      $pdo2->setAttribute(PDO::ATTR_ERRMODE,PDO::ERRMODE_EXCEPTION);
+      $pdo2->exec('PRAGMA busy_timeout=3000');
+      $rows=$pdo2->query('SELECT id,email,data,created_at FROM leads ORDER BY id DESC')->fetchAll(PDO::FETCH_ASSOC);
+    }catch(Exception $e){ echo json_encode($empty); exit; }
+    $leads=[]; $active=0; $pending=0; $cart=0;
+    foreach($rows as $r){
+      $d=json_decode($r['data'],true); if(!is_array($d)) $d=[];
+      $d['id']=(int)$r['id']; $d['email']=$r['email']; $d['created_at']=$r['created_at'];
+      $dl=0; if(!empty($d['trialEnds'])){ $dl=(int)ceil((strtotime($d['trialEnds'])-time())/86400); if($dl<0)$dl=0; }
+      $d['daysLeft']=$dl;
+      $stv=isset($d['status'])?$d['status']:'';
+      if($stv==='active' && $dl>0) $active++;
+      if($stv==='pending') $pending++;
+      $cart += count(isset($d['cart'])&&is_array($d['cart'])?$d['cart']:[]);
+      $leads[]=$d;
+    }
+    echo json_encode(['ok'=>true,'leads'=>$leads,'stats'=>['total'=>count($leads),'active'=>$active,'pending'=>$pending,'cartItems'=>$cart]]); exit;
+  }
+
   echo json_encode(['ok'=>false,'error'=>'unknown_action']);
 }catch(Exception $e){ http_response_code(500); echo json_encode(['ok'=>false,'error'=>'server_error']); }

@@ -19,7 +19,7 @@ function api(a,p){return fetch(API+'?action='+a,{method:'POST',headers:{'Content
 var SKEY='4m_df_session';
 function saveSess(s){try{s?localStorage.setItem(SKEY,JSON.stringify(s)):localStorage.removeItem(SKEY);}catch(e){}}
 function loadSess(){try{return JSON.parse(localStorage.getItem(SKEY)||'null');}catch(e){return null;}}
-var sess=loadSess(), me=null, view='dash', activeMod=null, stab='trial', leadsCache=null, signupInterests=[];
+var sess=loadSess(), me=null, view='dash', activeMod=null, stab='trial', signupInterests=[];
 function root(){return document.getElementById('approot')||(function(){var r=document.createElement('div');r.id='approot';document.body.appendChild(r);return r;})();}
 function val(id){var e=document.getElementById(id);return e?e.value.trim():'';}
 function tile(m){return '<div class="mtile" style="background:'+m.color+'">'+m.code.toUpperCase()+'</div>';}
@@ -43,7 +43,7 @@ function showLanding(){
     +'<div style="margin-bottom:18px">'+logoSpan(true)+'</div>'
     +'<h1 style="font-size:30px;line-height:1.15;margin-bottom:12px">Run your whole plant on one Digital Factory.</h1>'
     +'<p style="color:#AEC2C7;font-size:15px;margin-bottom:20px">Maintenance, warehouse, quality, planning and projects — one platform your own team can run. Start a free 7-day trial with every module unlocked.</p>'
-    +'<div style="display:flex;flex-direction:column;gap:9px">'+CAT.map(function(m){return '<div style="display:flex;align-items:center;gap:10px;color:#DCE6E8;font-size:13.5px"><span style="width:10px;height:10px;border-radius:3px;background:'+m.color+'"></span><b style="color:#fff">'+m.code.toUpperCase()+'</b> · '+esc(m.full)+'</div>';}).join('')+'</div></div>';
+    +'<div class="df-hero-mods" style="display:flex;flex-direction:column;gap:9px">'+CAT.map(function(m){return '<div style="display:flex;align-items:center;gap:10px;color:#DCE6E8;font-size:13.5px"><span style="width:10px;height:10px;border-radius:3px;background:'+m.color+'"></span><b style="color:#fff">'+m.code.toUpperCase()+'</b> · '+esc(m.full)+'</div>';}).join('')+'</div></div>';
   var card='<div class="plogin" style="margin:0"><div class="df-tabs"><button data-t="trial" class="'+(stab==='trial'?'on':'')+'">Start free trial</button><button data-t="login" class="'+(stab==='login'?'on':'')+'">Log in</button></div><div id="authbody"></div></div>';
   root().innerHTML='<div class="plogin-wrap"><div class="df-landing" style="display:flex;gap:40px;align-items:center;justify-content:center;flex-wrap:wrap;max-width:940px;width:100%">'+hero+card+'</div></div>';
   document.querySelectorAll('.df-tabs button').forEach(function(b){b.addEventListener('click',function(){stab=b.getAttribute('data-t');showLanding();});});
@@ -77,13 +77,15 @@ function doSignup(){
 }
 function renderLogin(){
   var b=document.getElementById('authbody');
-  b.innerHTML='<h2 style="font-size:19px;margin-bottom:3px">Log in</h2><div class="sub" style="color:var(--muted);font-size:13px;margin-bottom:16px">For trial users and the factory owner.</div>'
-    +'<div class="fld"><label>Email or username</label><input id="l-user" autocomplete="username"></div>'
+  b.innerHTML='<h2 style="font-size:19px;margin-bottom:3px">Log in</h2><div class="sub" style="color:var(--muted);font-size:13px;margin-bottom:16px">Welcome back — sign in to your trial.</div>'
+    +'<div class="fld"><label>Work email</label><input id="l-user" type="email" autocomplete="username"></div>'
     +'<div class="fld"><label>Password</label><input id="l-pass" type="password" autocomplete="current-password"></div>'
     +'<div class="err" id="l-err" style="color:var(--bad);font-size:13px;min-height:15px"></div>'
-    +'<button class="btn btn-pri" id="l-go" style="width:100%;justify-content:center">Log in</button>';
+    +'<button class="btn btn-pri" id="l-go" style="width:100%;justify-content:center">Log in</button>'
+    +'<div style="text-align:center;margin-top:14px"><a href="#" id="l-forgot" style="color:var(--machine);font-size:13px;font-weight:600;text-decoration:none">Forgot password?</a></div>';
   document.getElementById('l-go').addEventListener('click',doLogin);
   document.getElementById('l-pass').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin();});
+  document.getElementById('l-forgot').addEventListener('click',function(e){e.preventDefault();renderReset();});
 }
 function doLogin(){
   var u=val('l-user'),p=(document.getElementById('l-pass')||{}).value||'',err=document.getElementById('l-err');
@@ -91,9 +93,31 @@ function doLogin(){
   var go=document.getElementById('l-go');go.disabled=true;go.textContent='Checking…';
   api('login',{email:u,user:u,password:p}).then(function(r){
     if(!r.ok){err.textContent=r.error||'Login failed.';go.disabled=false;go.textContent='Log in';return;}
-    sess={role:r.role,token:r.token};saveSess(sess);
-    if(r.role==='trial')me=r.lead;
+    sess={role:'trial',token:r.token};saveSess(sess);
+    me=r.lead;
     view='dash';activeMod=null;renderApp();
+  });
+}
+function renderReset(){
+  var b=document.getElementById('authbody');
+  b.innerHTML='<h2 style="font-size:19px;margin-bottom:3px">Reset password</h2><div class="sub" style="color:var(--muted);font-size:13px;margin-bottom:16px">Enter your email and a new password.</div>'
+    +'<div class="fld"><label>Work email</label><input id="r-email" type="email" autocomplete="username"></div>'
+    +'<div class="fld"><label>New password</label><input id="r-pass" type="password" autocomplete="new-password" placeholder="At least 4 characters"></div>'
+    +'<div class="err" id="r-err" style="color:var(--bad);font-size:13px;min-height:15px"></div>'
+    +'<button class="btn btn-pri" id="r-go" style="width:100%;justify-content:center">Reset password</button>'
+    +'<div style="text-align:center;margin-top:14px"><a href="#" id="r-back" style="color:var(--machine);font-size:13px;font-weight:600;text-decoration:none">← Back to log in</a></div>';
+  document.getElementById('r-go').addEventListener('click',doReset);
+  document.getElementById('r-back').addEventListener('click',function(e){e.preventDefault();renderLogin();});
+}
+function doReset(){
+  var email=val('r-email'),p=(document.getElementById('r-pass')||{}).value||'',err=document.getElementById('r-err');
+  if(!email||p.length<4){err.textContent='Enter your email and a new password (4+ characters).';return;}
+  var go=document.getElementById('r-go');go.disabled=true;go.textContent='Resetting…';
+  api('reset',{email:email,password:p}).then(function(r){
+    if(!r.ok){err.textContent=r.error||'Could not reset password.';go.disabled=false;go.textContent='Reset password';return;}
+    renderLogin();
+    var le=document.getElementById('l-err'); if(le){le.style.color='var(--ok)';le.textContent='Password reset — log in with your new password.';}
+    var lu=document.getElementById('l-user'); if(lu)lu.value=email;
   });
 }
 
@@ -117,9 +141,9 @@ function bindNav(){
   document.querySelectorAll('.pnav [data-v]').forEach(function(a){a.addEventListener('click',function(){var v=a.getAttribute('data-v');if(v==='logout')return doLogout();view=v;activeMod=null;renderApp();});});
   document.querySelectorAll('.pnav [data-mod]').forEach(function(a){a.addEventListener('click',function(){openMod(a.getAttribute('data-mod'));});});
 }
-function doLogout(){ api('logout',{token:sess.token}); sess=null;me=null;leadsCache=null;saveSess(null);stab='login';showLanding(); }
+function doLogout(){ api('logout',{token:sess.token}); sess=null;me=null;saveSess(null);stab='login';showLanding(); }
 function openMod(c){activeMod=c;view='mod';renderApp();}
-function renderApp(){ return sess.role==='master'?renderMaster():renderTrial(); }
+function renderApp(){ return renderTrial(); }
 
 /* ---------- trial ---------- */
 function trialExpired(){ return me && me.daysLeft<=0; }
@@ -165,62 +189,6 @@ function trialInfoHTML(){
   return '<div class="panel" style="max-width:520px"><h3>Your trial</h3><div class="kv-grid"><span class="k">Factory</span><span>'+esc(me.company)+'</span><span class="k">Email</span><span>'+esc(me.email)+'</span><span class="k">Status</span><span>'+(dl>0?'<span class="badge b-green">Active · '+dl+' days left</span>':'<span class="badge b-red">Expired</span>')+'</span><span class="k">Trial ends</span><span>'+esc((me.trialEnds||'').slice(0,10))+'</span></div><div class="hint" style="margin-top:14px">Want to keep your Digital Factory after the trial? <a href="https://wa.me/923399118855" target="_blank" rel="noopener">Talk to 4M</a>.</div></div>';
 }
 function expiredHTML(){ return '<div class="empty" style="text-align:center;padding:48px 20px"><h3>Your 7-day trial has ended</h3><p class="hint" style="margin:8px 0 16px">Contact 4M to activate your Digital Factory.</p><a class="btn btn-wa" href="https://wa.me/923399118855" target="_blank" rel="noopener">Talk to 4M on WhatsApp</a></div>'; }
-
-/* ---------- master ---------- */
-function renderMaster(){
-  var nav='<div class="pnav"><a data-v="dash" class="'+(view==='dash'?'on':'')+'">▦ Dashboard</a><a data-v="leads" class="'+(view==='leads'?'on':'')+'">👥 Demo leads</a><div class="lbl">Modules</div>'
-    +CAT.map(function(m){return '<a data-mod="'+m.code+'" class="'+(view==='mod'&&activeMod===m.code?'on':'')+'"><span class="mdot" style="background:'+m.color+'"></span>'+esc(m.name)+'</a>';}).join('')
-    +'<div class="lbl">Admin</div><a data-v="logout">⟵ Sign out</a></div>';
-  root().innerHTML='<div class="stripe"><span></span><span></span><span></span><span></span></div><div class="pshell">'+sidebarHTML('Master',nav)+'<div class="pmain">'+topbar(titleFor(),'Owner · full access')+'<div class="pbody'+(view==='mod'?' flush':'')+'" id="pbody"></div></div></div><div class="toast" id="toast"></div>';
-  bindNav(); renderMasterBody();
-}
-function renderMasterBody(){
-  var b=document.getElementById('pbody');if(!b)return;
-  if(view==='mod'&&activeMod){ b.innerHTML='<iframe class="modframe" src="'+activeMod+'.html?embed=1"></iframe>'; return; }
-  b.innerHTML='<div class="hint">Loading…</div>';
-  loadLeads(function(){
-    if(view==='leads'){ b.innerHTML=leadsHTML(); bindLeadRows(); return; }
-    b.innerHTML=masterDashHTML();
-    b.querySelectorAll('[data-open]').forEach(function(x){x.addEventListener('click',function(){openMod(x.getAttribute('data-open'));});});
-    b.querySelectorAll('[data-v2]').forEach(function(x){x.addEventListener('click',function(){view=x.getAttribute('data-v2');activeMod=null;renderApp();});});
-    bindLeadRows();
-  });
-}
-function loadLeads(cb){ api('leads',{token:sess.token}).then(function(r){ leadsCache=r.ok?r:{leads:[],stats:{total:0,active:0,pending:0,cartItems:0}}; cb(); }); }
-function masterDashHTML(){
-  var s=leadsCache.stats||{};
-  var kpis='<div class="kpis" style="margin-bottom:22px">'+kpi(s.total||0,'Total signups','ink')+kpi(s.active||0,'Active trials','machine')+kpi(s.pending||0,'Pending','material')+kpi(s.cartItems||0,'Services in carts','man')+'</div>';
-  var recent=(leadsCache.leads||[]).slice(0,5);
-  var tbl=recent.length?('<div class="leadtbl-wrap"><table class="leadtbl"><thead><tr><th>Factory</th><th>Contact</th><th>City</th><th>Interest</th><th>Trial</th></tr></thead><tbody>'+recent.map(rowMini).join('')+'</tbody></table></div>'):'<div class="empty" style="padding:24px"><p class="hint">No demo signups yet. Prospects who start a trial appear here.</p></div>';
-  var h='<div class="welcome" style="margin-bottom:20px"><h1>Owner dashboard</h1><p>Every demo signup with their factory details, interest and cart — plus full access to all modules.</p></div>'+kpis
-    +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3>Recent demo signups</h3><a class="hint" data-v2="leads" style="cursor:pointer;color:var(--machine);font-weight:700">View all →</a></div>'+tbl;
-  h+='<h3 style="margin:26px 0 12px">Modules — full access</h3><div class="iconwrap">'+CAT.map(function(m){return '<a class="iconcard" data-open="'+m.code+'">'+tile(m)+'<b>'+esc(m.name)+'</b><span>'+m.code.toUpperCase()+'</span></a>';}).join('')+'</div>';
-  return h;
-}
-function rowMini(l){ var ints=(l.interests||[]).map(function(c){return cat(c)?cat(c).code.toUpperCase():c;}).join(', ')||'—'; var dl=l.daysLeft; return '<tr data-id="'+l.id+'"><td><b>'+esc(l.company)+'</b></td><td>'+esc(l.contact||'—')+'</td><td>'+esc(l.city||'—')+'</td><td>'+esc(ints)+'</td><td>'+(dl>0?'<span class="badge b-green">'+dl+'d</span>':'<span class="badge b-red">exp</span>')+'</td></tr>'; }
-function rowHTML(l){ var ints=(l.interests||[]).length; var cartn=(l.cart||[]).length; var dl=l.daysLeft; return '<tr data-id="'+l.id+'"><td><b>'+esc(l.company)+'</b></td><td>'+esc(l.contact||'—')+'</td><td>'+esc(l.email)+'</td><td>'+esc(l.phone||'—')+'</td><td>'+esc(l.city||'—')+'</td><td>'+esc(l.ftype||'—')+'</td><td>'+ints+'</td><td>'+cartn+'</td><td>'+(dl>0?'<span class="badge b-green">'+dl+'d</span>':'<span class="badge b-red">exp</span>')+'</td><td>'+esc((l.created_at||'').slice(0,10))+'</td></tr>'; }
-function leadsHTML(){
-  var L=leadsCache.leads||[];
-  if(!L.length)return '<div class="empty" style="text-align:center;padding:48px 20px"><h3>No demo signups yet</h3><p class="hint">When prospects start a trial, they appear here with full details, interest and cart.</p></div>';
-  return '<div class="hint" style="margin-bottom:12px">'+L.length+' demo signup'+(L.length===1?'':'s')+' — tap any row for full details.</div><div class="leadtbl-wrap"><table class="leadtbl"><thead><tr><th>Factory</th><th>Contact</th><th>Email</th><th>Phone</th><th>City</th><th>Type</th><th>Interest</th><th>Cart</th><th>Trial</th><th>Signed up</th></tr></thead><tbody>'+L.map(rowHTML).join('')+'</tbody></table></div>';
-}
-function bindLeadRows(){ document.querySelectorAll('#pbody .leadtbl tbody tr').forEach(function(tr){tr.addEventListener('click',function(){openLead(tr.getAttribute('data-id'));});}); }
-function openLead(id){
-  var l=(leadsCache.leads||[]).filter(function(x){return String(x.id)===String(id);})[0]; if(!l)return;
-  var ints=(l.interests||[]).map(function(c){return cat(c)?cat(c).code.toUpperCase():c;}).join(', ')||'—';
-  var cartList=(l.cart||[]).map(function(c){return cat(c)?cat(c).full:c;});
-  var cart=cartList.length?cartList.map(function(x){return '<div>• '+esc(x)+'</div>';}).join(''):'—';
-  var dl=l.daysLeft, waNum=(l.phone||'').replace(/[^0-9]/g,'');
-  var ov=document.createElement('div');ov.className='df-grantwrap';
-  ov.innerHTML='<div class="df-grant" style="max-width:470px;text-align:left;padding:26px"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px"><div><h2 style="font-size:19px;margin:0">'+esc(l.company)+'</h2><div class="hint">'+esc(l.ftype||'Factory')+(l.city?(' · '+esc(l.city)):'')+'</div></div><button class="btn btn-ghost btn-sm" id="ld-x">Close</button></div>'
-    +'<div class="kv-grid"><span class="k">Contact</span><span>'+esc(l.contact||'—')+'</span><span class="k">Email</span><span>'+esc(l.email)+'</span><span class="k">Phone</span><span>'+esc(l.phone||'—')+'</span><span class="k">Plant size</span><span>'+esc(l.machines||'—')+'</span><span class="k">Interested in</span><span>'+esc(ints)+'</span><span class="k">Trial</span><span>'+(dl>0?'<span class="badge b-green">Active · '+dl+'d left</span>':'<span class="badge b-red">Expired</span>')+'</span><span class="k">Signed up</span><span>'+esc((l.created_at||'').slice(0,10))+'</span></div>'
-    +'<div style="margin-top:14px"><div style="color:var(--soft);font-weight:600;font-size:13px;margin-bottom:5px">In cart (wants to buy)</div>'+cart+'</div>'
-    +(l.notes?('<div style="margin-top:12px"><div style="color:var(--soft);font-weight:600;font-size:13px;margin-bottom:4px">Notes</div><div style="font-size:13.5px">'+esc(l.notes)+'</div></div>'):'')
-    +'<div style="margin-top:16px;display:flex;gap:8px">'+(waNum?('<a class="btn btn-wa btn-sm" href="https://wa.me/'+waNum+'" target="_blank" rel="noopener">WhatsApp</a>'):'')+'<a class="btn btn-ghost btn-sm" href="mailto:'+esc(l.email)+'">Email</a></div></div>';
-  document.body.appendChild(ov);
-  ov.addEventListener('click',function(e){if(e.target===ov)ov.remove();});
-  document.getElementById('ld-x').addEventListener('click',function(){ov.remove();});
-}
 
 boot();
 </script>

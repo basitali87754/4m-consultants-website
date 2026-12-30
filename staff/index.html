@@ -49,6 +49,10 @@ input,select,textarea{font-family:inherit;font-size:14px}
 .pwd-wrap{position:relative}
 .pwd-wrap input{padding-right:42px !important}
 .pwd-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--soft);padding:6px;display:flex;border-radius:8px}
+.reset-note{font-size:13px;color:var(--muted);line-height:1.5;background:var(--mist,#f4f7f8);border:1px solid var(--line);border-radius:10px;padding:11px 13px}
+.login-links{text-align:center;margin-top:14px}
+.login-links a{color:var(--machine);font-size:13px;font-weight:600;text-decoration:none}
+.login-links a:hover{text-decoration:underline}
 .pwd-eye:hover{color:var(--machine)}
 .pwd-eye.on{color:var(--machine)}
 .demo{margin-top:18px;border-top:1px solid var(--line);padding-top:14px;font-size:12px;color:var(--muted)}
@@ -195,7 +199,14 @@ tbody tr{transition:.1s}
       <div class="fld"><label>Password</label><div class="pwd-wrap"><input id="lg-pass" type="password" autocomplete="current-password" placeholder="••••••••"><button type="button" class="pwd-eye" id="lg-eye" aria-label="Show password"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
       <div class="err" id="lg-err"></div>
       <button class="btn btn-pri" type="submit">Sign in</button>
+      <div class="login-links"><a href="#" id="toReset">Forgot password?</a></div>
     </form>
+    <div id="resetForm" style="display:none">
+      <div class="sub" style="margin-bottom:10px">Forgot your password?</div>
+      <div class="reset-note">Ask your administrator to reset it for you. The master admin can set a new password for any team member under <b>Users &amp; Access</b>.</div>
+      <div class="reset-note" style="margin-top:8px">If you are the master admin and are locked out, contact 4M Consultants support to recover your account.</div>
+      <div class="login-links" style="margin-top:16px"><a href="#" id="toLogin">← Back to sign in</a></div>
+    </div>
   </div>
 </div>
 
@@ -236,6 +247,7 @@ var MODULES=[
   {k:'dashboard',name:'Dashboard'},
   {k:'quotations',name:'Quotations'},
   {k:'customers',name:'Customers'},
+  {k:'potential',name:'Potential Customers'},
   {k:'visits',name:'Visits'},
   {k:'items',name:'Items & Catalog'},
   {k:'stock',name:'Stock'},
@@ -257,6 +269,7 @@ var ICONS={
   users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/>',
   activity:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   customers:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/>',
+  potential:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3"/>',
   reports:'<path d="M3 3v18h18"/><rect x="7" y="11" width="3" height="6"/><rect x="12" y="7" width="3" height="10"/><rect x="17" y="13" width="3" height="4"/>',
   settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'
 };
@@ -349,6 +362,8 @@ $('#loginForm').addEventListener('submit',function(e){
 $('#logoutBtn').addEventListener('click',function(){ stopPoll(); apiPost('logout').then(function(){}).catch(function(){}).then(function(){ SELF=null; appShown=false; showLogin(); $('#lg-pass').value=''; }); });
 $('#backupBtn').addEventListener('click',function(){ downloadBackup(); });
 $('#lg-eye').addEventListener('click',function(){ var p=$('#lg-pass'); var hidden=p.type==='password'; p.type=hidden?'text':'password'; this.classList.toggle('on',hidden); this.setAttribute('aria-label',hidden?'Hide password':'Show password'); });
+$('#toReset').addEventListener('click',function(e){ e.preventDefault(); $('#loginForm').style.display='none'; $('#resetForm').style.display=''; });
+$('#toLogin').addEventListener('click',function(e){ e.preventDefault(); $('#resetForm').style.display='none'; $('#loginForm').style.display=''; });
 
 /* ---------- nav ---------- */
 function buildNav(){
@@ -377,6 +392,7 @@ function render(){
   if(route==='dashboard') c.innerHTML=viewDashboard();
   else if(route==='quotations') c.innerHTML=viewQuotations();
   else if(route==='customers') c.innerHTML=viewCustomers();
+  else if(route==='potential'){ c.innerHTML=viewPotential(); loadPotential(); }
   else if(route==='visits') c.innerHTML=viewVisits();
   else if(route==='items') c.innerHTML=viewItems();
   else if(route==='stock') c.innerHTML=viewStock();
@@ -553,6 +569,7 @@ function bindActions(){
     b.addEventListener('click',function(){ handle(b.getAttribute('data-act'), b.getAttribute('data-id')); });
   });
   var ss=$('#set-save'); if(ss) ss.addEventListener('click',saveSettingsFromForm);
+  var sp=$('#set-pw-save'); if(sp) sp.addEventListener('click',changeMasterPassword);
 }
 function handle(act,id){
   if(act==='qnew') return quoteModal();
@@ -898,6 +915,41 @@ function customerDetail(c){ if(!c) return; var vis=DB.visits.filter(function(v){
     +'<div class="modal-foot"><button class="btn btn-ghost" data-close>Close</button><button class="btn btn-pri" id="c-edit2">Edit</button></div>';
   var bg=openModal(html); bg.querySelector('[data-close]').addEventListener('click',function(){bg.remove();}); bg.querySelector('#c-edit2').addEventListener('click',function(){ bg.remove(); customerModal(c); }); }
 
+/* ---- potential customers (demo trial sign-ups) ---- */
+var POT={leads:[],stats:{}};
+var POTMODS={cmms:'Maintenance (CMMS)',wms:'Warehouse (WMS)',qms:'Quality (QMS)',mrp:'Material Planning (MRP)',ppc:'Production (PPC)',pms:'Projects (PMS)'};
+function potName(c){ return POTMODS[c]||c; }
+function viewPotential(){ return '<div id="pot-root"><div class="empty">Loading potential customers…</div></div>'; }
+function loadPotential(){
+  apiPost('potential').then(function(r){
+    POT = (r&&r.ok)?{leads:r.leads||[],stats:r.stats||{}}:{leads:[],stats:{}};
+    var el=$('#pot-root'); if(el){ el.innerHTML=potHTML(); bindPot(); }
+  }).catch(function(){ var el=$('#pot-root'); if(el){ el.innerHTML='<div class="empty">Could not load potential customers.</div>'; } });
+}
+function potHTML(){
+  var s=POT.stats||{}, L=POT.leads||[];
+  var h='<div class="kpis">'+kpi('ink','Total sign-ups',s.total||0,'demo trial requests')+kpi('machine','Active trials',s.active||0,'in 7-day trial')+kpi('material','Pending',s.pending||0,'awaiting activation')+kpi('man','Services in carts',s.cartItems||0,'buying interest')+'</div>';
+  if(!L.length){ return h+'<div class="panel"><div class="empty">No demo sign-ups yet. When prospects start a trial on your Digital Factory demo, they appear here with their details, interest and cart.</div></div>'; }
+  h+='<div class="panel"><h3>Demo trial sign-ups ('+L.length+')</h3><div style="overflow-x:auto"><table><thead><tr><th>Factory</th><th>Contact</th><th>Phone</th><th>City</th><th>Type</th><th>Interest</th><th>Cart</th><th>Trial</th><th>Date</th></tr></thead><tbody>';
+  L.forEach(function(l){ var dl=l.daysLeft||0;
+    h+='<tr data-potid="'+l.id+'" style="cursor:pointer"><td><b>'+esc(l.company||'')+'</b></td><td>'+esc(l.contact||'—')+'</td><td>'+esc(l.phone||'—')+'</td><td>'+esc(l.city||'—')+'</td><td>'+esc(l.ftype||'—')+'</td><td>'+((l.interests||[]).length)+'</td><td>'+((l.cart||[]).length)+'</td><td>'+(dl>0?'<span class="badge b-green">'+dl+'d</span>':'<span class="badge b-red">exp</span>')+'</td><td>'+esc((l.created_at||'').slice(0,10))+'</td></tr>'; });
+  return h+'</tbody></table></div></div>';
+}
+function bindPot(){ document.querySelectorAll('#pot-root tr[data-potid]').forEach(function(tr){ tr.addEventListener('click',function(){ openPot(tr.getAttribute('data-potid')); }); }); }
+function openPot(id){
+  var l=(POT.leads||[]).filter(function(x){return String(x.id)===String(id);})[0]; if(!l) return;
+  var ints=(l.interests||[]).map(potName).join(', ')||'—';
+  var cart=(l.cart||[]).map(potName); var dl=l.daysLeft||0; var wa=(l.phone||'').replace(/[^0-9]/g,'');
+  var rows=[['Contact',l.contact],['Email',l.email],['Phone',l.phone],['City',l.city],['Factory type',l.ftype],['Plant size',l.machines],['Interested in',ints],['Signed up',(l.created_at||'').slice(0,10)]];
+  var trial=dl>0?'<span class="badge b-green">Active · '+dl+'d left</span>':'<span class="badge b-red">Expired</span>';
+  var html='<h3 data-lg>'+esc(l.company||'Potential customer')+'</h3>'
+    +'<table class="kv">'+rows.map(function(r){return '<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1]||'—')+'</td></tr>';}).join('')+'<tr><td>Trial</td><td>'+trial+'</td></tr></table>'
+    +'<div class="sub-head">In cart (wants to buy)</div>'+(cart.length?('<div class="kv-mini">'+cart.map(esc).join(' · ')+'</div>'):'<div class="hint">Nothing in cart yet.</div>')
+    +(l.notes?('<div class="sub-head">Notes</div><div class="kv-mini">'+esc(l.notes)+'</div>'):'')
+    +'<div class="modal-foot">'+(wa?'<a class="btn btn-ghost" href="https://wa.me/'+wa+'" target="_blank" rel="noopener">WhatsApp</a>':'')+'<a class="btn btn-ghost" href="mailto:'+esc(l.email||'')+'">Email</a><button class="btn btn-pri" data-close>Close</button></div>';
+  var bg=openModal(html); bg.querySelector('[data-close]').addEventListener('click',function(){bg.remove();});
+}
+
 /* ---- reports & ledgers ---- */
 function sumBy(arr,type){ return arr.filter(function(f){return f.type===type;}).reduce(function(a,f){return a+Number(f.amount||0);},0); }
 function stockValue(){ return DB.items.reduce(function(a,i){return a+Number(i.rate||0)*Number(i.stock||0);},0); }
@@ -938,8 +990,20 @@ function viewSettings(){ if(me().role!=='master') return '<div class="empty">Set
     +'<div class="fld"><label>Default terms &amp; conditions</label><textarea id="set-terms" style="min-height:140px">'+esc(s.terms||'')+'</textarea></div>'
     +'<div class="form-grid"><div class="fld"><label>Letterpad top margin (mm)</label><input id="set-top" type="number" value="'+(s.letterTopMm||50)+'"><div class="hint">Blank space for your pre-printed header on the Word print.</div></div>'
     +'<div class="fld"><label>Letterpad bottom margin (mm)</label><input id="set-bot" type="number" value="'+(s.letterBottomMm||28)+'"></div></div></div>';
+  h+='<div class="panel"><h3>Change master password</h3><div class="form-grid"><div class="fld"><label>New password</label><input id="set-newpw" type="password" autocomplete="new-password" placeholder="At least 4 characters"></div><div class="fld"><label>Confirm new password</label><input id="set-newpw2" type="password" autocomplete="new-password"></div></div><div class="err" id="set-pw-err" style="min-height:14px"></div><div style="text-align:right"><button class="btn btn-ghost" id="set-pw-save">Update password</button></div><div class="hint">For security, the master password can only be changed here by the signed-in master — never from the login screen.</div></div>';
   h+='<div style="text-align:right"><button class="btn btn-pri" id="set-save">Save settings</button></div>';
   return h; }
+function changeMasterPassword(){
+  var p=val('set-newpw'), p2=val('set-newpw2'), err=$('#set-pw-err');
+  if(err){ err.style.color='var(--bad)'; }
+  if(p.length<4){ if(err)err.textContent='Password must be at least 4 characters.'; return; }
+  if(p!==p2){ if(err)err.textContent='The two passwords do not match.'; return; }
+  var u=me(); var rec=Object.assign({},u,{password:p});
+  apiPost('save',{coll:'users',record:rec}).then(function(r){
+    if(r&&r.ok){ if(err){err.style.color='var(--ok)';err.textContent='Master password updated.';} var a=$('#set-newpw'),b=$('#set-newpw2'); if(a)a.value=''; if(b)b.value=''; logActivity('Changed master password'); toast('Password updated'); }
+    else { if(err)err.textContent='Could not update password.'; }
+  }).catch(function(){ if(err)err.textContent='Could not reach the server.'; });
+}
 function saveSettingsFromForm(){ var s=Object.assign({},settings()); s.company={name:val('set-name'),tagline:val('set-tag'),phone:val('set-phone'),email:val('set-email'),web:val('set-web'),address:val('set-addr')}; s.notes=val('set-notes'); s.terms=val('set-terms'); s.letterTopMm=Number(val('set-top'))||50; s.letterBottomMm=Number(val('set-bot'))||28; saveSettings(s); logActivity('Updated company settings'); }
 
 /* ---------- boot ---------- */
