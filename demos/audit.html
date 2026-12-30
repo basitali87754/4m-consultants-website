@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4M Audit Demo</title><link rel="stylesheet" href="kit.css"></head><body></body>
+<script src="kit.js"></script>
+<script>
+var T=D.today();
+function sevBadge(s){return D.badge(s==='High'?'b-red':s==='Medium'?'b-amber':'b-gray',s);}
+function statBadge(s){return D.badge(s==='Closed'?'b-green':s==='Scheduled'?'b-teal':'b-amber',s);}
+D.boot({
+  key:'4m_audit_demo_v1', code:'AUD', name:'Audit Management',
+  sub:'Plan audits, log findings and track corrective actions — 5S, safety, process, quality and cost',
+  nav:[{k:'dash',label:'Dashboard'},{k:'audits',label:'Audits'},{k:'findings',label:'Findings'},{k:'check',label:'Checklist'}],
+  seed:{
+    audits:[
+      {id:'a1',area:'Extrusion — Plot 706',type:'5S',auditor:'QA Team',date:D.addDays(T,-3),score:78,status:'Closed'},
+      {id:'a2',area:'Store',type:'Process',auditor:'Basit',date:D.addDays(T,-1),score:65,status:'Open'},
+      {id:'a3',area:'Injection — Plot 85/86',type:'Safety',auditor:'HSE',date:T,score:0,status:'Scheduled'},
+      {id:'a4',area:'Utilities',type:'Energy',auditor:'Maintenance',date:D.addDays(T,4),score:0,status:'Scheduled'}
+    ],
+    findings:[
+      {id:'f1',area:'Extrusion — Plot 706',finding:'Scrap not segregated by colour at the line',sev:'Medium',owner:'Shift Incharge',due:D.addDays(T,5),status:'Open'},
+      {id:'f2',area:'Store',finding:'Raw-material bins without min-level cards',sev:'High',owner:'Store Officer',due:D.addDays(T,2),status:'Open'},
+      {id:'f3',area:'Store',finding:'Spares rack not labelled',sev:'Low',owner:'Store Officer',due:D.addDays(T,-1),status:'Open'},
+      {id:'f4',area:'Extrusion — Plot 706',finding:'Fire extinguisher past due date',sev:'High',owner:'HSE',due:D.addDays(T,-4),status:'Closed'}
+    ],
+    check:[
+      {id:'c1',cat:'5S — Sort',check:'No unused material or tools left at the workstation'},
+      {id:'c2',cat:'5S — Set in order',check:'Everything has a marked place and is in it'},
+      {id:'c3',cat:'5S — Shine',check:'Machine and floor clean; leaks attended to'},
+      {id:'c4',cat:'Process',check:'SOP displayed and followed at the line'},
+      {id:'c5',cat:'Process',check:'Process parameters within set limits'},
+      {id:'c6',cat:'Safety',check:'Guards in place, PPE worn, emergency stop works'},
+      {id:'c7',cat:'Quality',check:'First-piece and in-process checks recorded'},
+      {id:'c8',cat:'Cost & waste',check:'Scrap, rework and energy logged against target'}
+    ]
+  },
+  views:{
+    dash:function(DB){
+      var done=DB.audits.filter(function(a){return a.status==='Closed';}).length;
+      var openF=DB.findings.filter(function(f){return f.status==='Open';});
+      var overdue=openF.filter(function(f){return f.due<T;}).length;
+      var scored=DB.audits.filter(function(a){return a.score>0;});
+      var avg=scored.length?Math.round(scored.reduce(function(a,x){return a+x.score;},0)/scored.length):0;
+      var sev={High:0,Medium:0,Low:0}; openF.forEach(function(f){sev[f.sev]=(sev[f.sev]||0)+1;});
+      var mx=Math.max(sev.High,sev.Medium,sev.Low,1);
+      var h='<div class="kpis">'+D.kpi('machine','Audits completed',done,DB.audits.length+' total')+D.kpi('man','Open findings',openF.length,overdue+' overdue')+D.kpi('material','Average score',avg+'%','across scored audits')+D.kpi('ink','Scheduled',DB.audits.filter(function(a){return a.status==='Scheduled';}).length,'upcoming audits')+'</div>';
+      h+='<div class="grid2"><div class="panel"><h3>Open findings by severity</h3><div class="bars">'+D.barRow('High',sev.High,mx,'var(--man)')+D.barRow('Medium',sev.Medium,mx,'var(--material)')+D.barRow('Low',sev.Low,mx,'var(--soft)')+'</div></div>';
+      var up=DB.audits.filter(function(a){return a.status!=='Closed';}).sort(function(a,b){return a.date.localeCompare(b.date);});
+      h+='<div class="panel"><h3>Upcoming &amp; open audits</h3><table><tbody>'+(up.map(function(a){return '<tr><td>'+D.esc(a.area)+'<div class="sub-txt">'+D.esc(a.type)+' &middot; '+D.esc(a.auditor)+'</div></td><td style="text-align:right">'+statBadge(a.status)+'<div class="sub-txt">'+D.esc(a.date)+'</div></td></tr>';}).join('')||'<tr><td class="hint">None.</td></tr>')+'</tbody></table></div></div>';
+      h+='<div class="panel"><h3>Overdue findings</h3><table><tbody>'+(openF.filter(function(f){return f.due<T;}).map(function(f){return '<tr><td>'+D.esc(f.finding)+'<div class="sub-txt">'+D.esc(f.area)+' &middot; '+D.esc(f.owner)+'</div></td><td style="text-align:right">'+sevBadge(f.sev)+' '+D.badge('b-red','due '+f.due)+'</td></tr>';}).join('')||'<tr><td class="hint">No overdue findings. 🎉</td></tr>')+'</tbody></table></div>';
+      return h;
+    },
+    audits:function(DB){
+      var h=D.toolbar('New audit','anew');
+      h+='<table><thead><tr><th>Date</th><th>Area</th><th>Type</th><th>Auditor</th><th class="num">Score</th><th>Status</th></tr></thead><tbody>';
+      DB.audits.slice().sort(function(a,b){return b.date.localeCompare(a.date);}).forEach(function(a){h+='<tr><td>'+D.esc(a.date)+'</td><td><b>'+D.esc(a.area)+'</b></td><td>'+D.esc(a.type)+'</td><td>'+D.esc(a.auditor)+'</td><td class="num">'+(a.score>0?a.score+'%':'—')+'</td><td>'+statBadge(a.status)+'</td></tr>';});
+      return h+'</tbody></table>';
+    },
+    findings:function(DB){
+      var h=D.toolbar('New finding','fadd');
+      h+='<table><thead><tr><th>Area</th><th>Finding</th><th>Severity</th><th>Owner</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody>';
+      DB.findings.forEach(function(f){var od=f.status==='Open'&&f.due<T;h+='<tr><td>'+D.esc(f.area)+'</td><td>'+D.esc(f.finding)+'</td><td>'+sevBadge(f.sev)+'</td><td>'+D.esc(f.owner)+'</td><td>'+(od?D.badge('b-red',f.due):D.esc(f.due))+'</td><td>'+statBadge(f.status)+'</td><td class="row-actions">'+(f.status==='Open'?'<button class="ibtn" data-act="fclose" data-id="'+f.id+'">Close</button>':'')+'</td></tr>';});
+      return h+'</tbody></table>';
+    },
+    check:function(DB){
+      var cats={}; DB.check.forEach(function(c){(cats[c.cat]=cats[c.cat]||[]).push(c);});
+      var h='<div class="hint" style="margin-bottom:12px">A standard audit checklist. Score each point during the audit; failed points become findings.</div><div class="grid2">';
+      Object.keys(cats).forEach(function(cat){h+='<div class="panel"><h3>'+D.esc(cat)+'</h3><table><tbody>'+cats[cat].map(function(c){return '<tr><td>'+D.esc(c.check)+'</td><td style="text-align:right">'+D.badge('b-gray','☐')+'</td></tr>';}).join('')+'</tbody></table></div>';});
+      return h+'</div>';
+    }
+  },
+  actions:{
+    anew:function(){var html='<h3>New audit</h3><div class="form-grid">'+D.field('Area','n-area','','','e.g. Extrusion — Plot 706')+D.selField('Type','n-type','5S',['5S','Process','Safety','Quality','Energy','Cost & waste'])+D.field('Auditor','n-aud','')+D.field('Date','n-date',T)+'</div><div class="modal-foot"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-pri" id="n-save">Schedule</button></div>';
+      var bg=D.openModal(html);bg.querySelector('#n-save').addEventListener('click',function(){var a=D.val(bg,'n-area').trim();if(!a){D.toast('Enter an area');return;}D.coll('audits').push({id:D.uid('a'),area:a,type:D.val(bg,'n-type'),auditor:D.val(bg,'n-aud')||'—',date:D.val(bg,'n-date')||T,score:0,status:'Scheduled'});D.upsert('audits',D.coll('audits').pop());bg.remove();D.toast('Audit scheduled');});},
+    fadd:function(){var html='<h3>New finding</h3><div class="form-grid">'+D.field('Area','n-area','')+D.selField('Severity','n-sev','Medium',['High','Medium','Low'])+D.field('Owner','n-owner','')+D.field('Due','n-due',D.addDays(T,7))+'</div><div class="fld"><label>Finding</label><textarea id="n-find"></textarea></div><div class="modal-foot"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-pri" id="n-save">Add</button></div>';
+      var bg=D.openModal(html);bg.querySelector('#n-save').addEventListener('click',function(){var t=D.val(bg,'n-find').trim();if(!t){D.toast('Describe the finding');return;}D.coll('findings').push({id:D.uid('f'),area:D.val(bg,'n-area')||'—',finding:t,sev:D.val(bg,'n-sev'),owner:D.val(bg,'n-owner')||'—',due:D.val(bg,'n-due')||D.addDays(T,7),status:'Open'});D.upsert('findings',D.coll('findings').pop());bg.remove();D.toast('Finding logged');});},
+    fclose:function(id){var f=D.find('findings',id);if(!f)return;f.status='Closed';D.upsert('findings',f);D.toast('Finding closed');}
+  }
+});
+</script>
+</html>

@@ -5,12 +5,14 @@
 <script src="kit.js"></script>
 <script>
 var CAT=[
-  {code:'cmms',name:'Maintenance',full:'Computerized Maintenance Management',price:'Rs 25,000',color:'#0E7C7B',blurb:'Work orders, assets, preventive maintenance and spares.'},
-  {code:'wms', name:'Warehouse',  full:'Warehouse Management System',price:'Rs 20,000',color:'#E4572E',blurb:'Inventory, stock movements, store locations and stock value.'},
-  {code:'qms', name:'Quality',    full:'Quality Management System',price:'Rs 22,000',color:'#F2A541',blurb:'Batch inspections, non-conformances and corrective actions.'},
-  {code:'mrp', name:'Material Planning',full:'Material Resource Planning',price:'Rs 28,000',color:'#12262B',blurb:'Explode demand through the BOM and plan purchases.'},
-  {code:'ppc', name:'Production',  full:'Production Planning & Control',price:'Rs 30,000',color:'#0E7C7B',blurb:'Plan production orders, schedule machines, track output.'},
-  {code:'pms', name:'Projects',   full:'Project Management System',price:'Rs 18,000',color:'#E4572E',blurb:'Run plant projects with tasks and milestones.'}
+  {code:'cmms', name:'Maintenance',full:'Computerized Maintenance Management',price:'Rs 25,000',color:'#0E7C7B',blurb:'Work orders, assets, preventive maintenance and spares.'},
+  {code:'store',name:'Store',     full:'Store Management',price:'Rs 18,000',color:'#12262B',blurb:'Raw material, spares and scrap & regrind — receipts, issues and dealer sales.'},
+  {code:'wms',  name:'Warehouse', full:'Warehouse Management System',price:'Rs 20,000',color:'#E4572E',blurb:'Finished goods — stock, production receipts, dispatch and store locations.'},
+  {code:'qms',  name:'Quality',   full:'Quality Management System',price:'Rs 22,000',color:'#F2A541',blurb:'Batch inspections, non-conformances and corrective actions.'},
+  {code:'mrp',  name:'Material Planning',full:'Material Resource Planning',price:'Rs 28,000',color:'#1b4a52',blurb:'Explode demand through the BOM and plan purchases.'},
+  {code:'ppc',  name:'Production', full:'Production Planning & Control',price:'Rs 30,000',color:'#0E7C7B',blurb:'Plan production orders, schedule machines, track output.'},
+  {code:'pms',  name:'Projects',  full:'Project Management System',price:'Rs 18,000',color:'#E4572E',blurb:'Run plant projects with tasks and milestones.'},
+  {code:'audit',name:'Audit',     full:'Audit Management',price:'Rs 15,000',color:'#C07a00',blurb:'Plan audits, log findings and corrective actions — 5S, safety, process and cost.'}
 ];
 function cat(c){return CAT.filter(function(m){return m.code===c;})[0];}
 var esc=D.esc;

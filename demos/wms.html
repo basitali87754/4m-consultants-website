@@ -5,64 +5,63 @@
 <script>
 var T=D.today();
 D.boot({
-  key:'4m_wms_demo_v1', code:'WMS', name:'Warehouse Management System',
-  sub:'Inventory, stock movements and store locations for raw material, spares and finished goods',
-  nav:[{k:'dash',label:'Dashboard'},{k:'inv',label:'Inventory'},{k:'move',label:'Stock Movements'},{k:'loc',label:'Locations'}],
+  key:'4m_wms_demo_v2', code:'WMS', name:'Warehouse Management System',
+  sub:'Finished goods — stock, production receipts, dispatch and store locations for pipes, fittings and moulded products',
+  nav:[{k:'dash',label:'Dashboard'},{k:'inv',label:'Finished Goods'},{k:'move',label:'Dispatch'},{k:'loc',label:'Locations'}],
   seed:{
     items:[
-      {id:'i1',sku:'RM-CACO3',name:'Calcium Carbonate (filler)',loc:'A-01',qty:4200,min:1000,unit:'kg',rate:65},
-      {id:'i2',sku:'RM-MB-WHT',name:'White Masterbatch',loc:'A-02',qty:380,min:200,unit:'kg',rate:420},
-      {id:'i3',sku:'RM-PVC-K67',name:'PVC Resin K-67',loc:'A-03',qty:150,min:500,unit:'kg',rate:255},
-      {id:'i4',sku:'SP-HTR',name:'Extruder Heater Band',loc:'C-11',qty:22,min:10,unit:'pc',rate:2800},
-      {id:'i5',sku:'SP-VFD',name:'VFD 7.5kW',loc:'C-12',qty:3,min:2,unit:'pc',rate:62000},
-      {id:'i6',sku:'FG-PIPE-110',name:'PVC Pipe 110mm (finished)',loc:'B-05',qty:640,min:200,unit:'pc',rate:900},
-      {id:'i7',sku:'FG-FIT-ELB',name:'PVC Elbow 90° (finished)',loc:'B-06',qty:120,min:300,unit:'pc',rate:140}
+      {id:'i1',sku:'PIPE-110',name:'PVC Pipe 110mm',loc:'FG-01',qty:640,min:200,unit:'pc',rate:900,fam:'Pipe'},
+      {id:'i2',sku:'PIPE-075',name:'PVC Pipe 75mm',loc:'FG-01',qty:180,min:300,unit:'pc',rate:560,fam:'Pipe'},
+      {id:'i3',sku:'FIT-ELB90',name:'PVC Elbow 90°',loc:'FG-02',qty:120,min:300,unit:'pc',rate:140,fam:'Fitting'},
+      {id:'i4',sku:'FIT-TEE110',name:'PVC Tee 110mm',loc:'FG-02',qty:410,min:150,unit:'pc',rate:180,fam:'Fitting'},
+      {id:'i5',sku:'TANK-500',name:'Water Tank 500 gal',loc:'FG-03',qty:34,min:20,unit:'pc',rate:14500,fam:'Tank'},
+      {id:'i6',sku:'GP-12',name:'Garden Pipe 1/2" (roll)',loc:'FG-04',qty:90,min:60,unit:'roll',rate:1100,fam:'Garden'}
     ],
     movements:[
-      {id:'m1',sku:'RM-CACO3',name:'Calcium Carbonate (filler)',type:'in',qty:5000,ref:'GRN-220 — Opening',by:'Store',date:D.addDays(T,-20)},
-      {id:'m2',sku:'RM-CACO3',name:'Calcium Carbonate (filler)',type:'out',qty:800,ref:'Issue to Line 1',by:'Store',date:D.addDays(T,-7)},
-      {id:'m3',sku:'FG-PIPE-110',name:'PVC Pipe 110mm (finished)',type:'in',qty:640,ref:'Production receipt',by:'Store',date:D.addDays(T,-2)}
+      {id:'m1',sku:'PIPE-110',name:'PVC Pipe 110mm',type:'in',qty:640,ref:'Production receipt — Line 1',by:'Store',date:D.addDays(T,-2)},
+      {id:'m2',sku:'PIPE-110',name:'PVC Pipe 110mm',type:'out',qty:200,ref:'Dispatch — DO-556 (Al-Noor Traders)',by:'Store',date:D.addDays(T,-1)},
+      {id:'m3',sku:'TANK-500',name:'Water Tank 500 gal',type:'out',qty:6,ref:'Dispatch — DO-557',by:'Store',date:T}
     ]
   },
   views:{
     dash:function(DB){
       var val=DB.items.reduce(function(a,i){return a+i.qty*i.rate;},0);
       var low=DB.items.filter(function(i){return i.qty<=i.min;}).length;
-      var todayMoves=DB.movements.filter(function(m){return m.date===T;}).length;
-      var cats={Raw:0,Spare:0,Finished:0}; DB.items.forEach(function(i){var p=i.sku.split('-')[0];cats[p==='RM'?'Raw':p==='SP'?'Spare':'Finished']+=i.qty*i.rate;});
-      var mx=Math.max(cats.Raw,cats.Spare,cats.Finished,1);
-      var h='<div class="kpis">'+D.kpi('machine','Stock value',D.money(val),DB.items.length+' SKUs')+D.kpi('man','Low stock',low,'below minimum')+D.kpi('material','Movements today',todayMoves,'in + out')+D.kpi('ink','Locations',new Set(DB.items.map(function(i){return i.loc;})).size,'bins in use')+'</div>';
-      h+='<div class="grid2"><div class="panel"><h3>Stock value by category</h3><div class="bars">'+D.barRow('Raw material',cats.Raw,mx,'var(--machine)',D.money(cats.Raw))+D.barRow('Spares',cats.Spare,mx,'var(--material)',D.money(cats.Spare))+D.barRow('Finished goods',cats.Finished,mx,'var(--man)',D.money(cats.Finished))+'</div></div>';
-      h+='<div class="panel"><h3>Reorder alerts</h3><table><tbody>'+(DB.items.filter(function(i){return i.qty<=i.min;}).map(function(i){return '<tr><td>'+D.esc(i.name)+'<div class="sub-txt">'+D.esc(i.sku)+'</div></td><td class="num">'+i.qty+' / min '+i.min+'</td></tr>';}).join('')||'<tr><td class="hint">All items above minimum.</td></tr>')+'</tbody></table></div></div>';
-      h+='<div class="panel"><h3>Recent movements</h3><table><thead><tr><th>Date</th><th>Item</th><th>Type</th><th class="num">Qty</th><th>Reference</th></tr></thead><tbody>'+DB.movements.slice().reverse().slice(0,6).map(function(m){return '<tr><td>'+D.esc(m.date)+'</td><td>'+D.esc(m.name)+'</td><td>'+D.badge(m.type==='in'?'b-green':'b-amber',m.type==='in'?'IN':'OUT')+'</td><td class="num">'+m.qty+'</td><td>'+D.esc(m.ref)+'</td></tr>';}).join('')+'</tbody></table></div>';
+      var disp=DB.movements.filter(function(m){return m.type==='out'&&m.date===T;}).length;
+      var fams={}; DB.items.forEach(function(i){fams[i.fam]=(fams[i.fam]||0)+i.qty*i.rate;});
+      var keys=Object.keys(fams), mx=Math.max.apply(null,keys.map(function(k){return fams[k];}).concat([1]));
+      var h='<div class="kpis">'+D.kpi('man','Finished-goods value',D.money(val),DB.items.length+' SKUs')+D.kpi('material','Below minimum',low,'replenish from production')+D.kpi('machine','Dispatches today',disp,'delivery orders')+D.kpi('ink','Locations',new Set(DB.items.map(function(i){return i.loc;})).size,'bins in use')+'</div>';
+      h+='<div class="grid2"><div class="panel"><h3>Stock value by product</h3><div class="bars">'+keys.sort().map(function(k){return D.barRow(k,fams[k],mx,'var(--man)',D.money(fams[k]));}).join('')+'</div></div>';
+      h+='<div class="panel"><h3>Replenish alerts</h3><table><tbody>'+(DB.items.filter(function(i){return i.qty<=i.min;}).map(function(i){return '<tr><td>'+D.esc(i.name)+'<div class="sub-txt">'+D.esc(i.sku)+'</div></td><td class="num">'+i.qty+' / min '+i.min+'</td></tr>';}).join('')||'<tr><td class="hint">All finished goods above minimum.</td></tr>')+'</tbody></table></div></div>';
+      h+='<div class="panel"><h3>Recent receipts &amp; dispatches</h3><table><thead><tr><th>Date</th><th>Item</th><th>Type</th><th class="num">Qty</th><th>Reference</th></tr></thead><tbody>'+DB.movements.slice().reverse().slice(0,6).map(function(m){return '<tr><td>'+D.esc(m.date)+'</td><td>'+D.esc(m.name)+'</td><td>'+D.badge(m.type==='in'?'b-green':'b-amber',m.type==='in'?'RECEIPT':'DISPATCH')+'</td><td class="num">'+m.qty+'</td><td>'+D.esc(m.ref)+'</td></tr>';}).join('')+'</tbody></table></div>';
       return h;
     },
     inv:function(DB){
-      var h=D.toolbar('New item','inew');
-      h+='<table><thead><tr><th>SKU</th><th>Item</th><th>Location</th><th class="num">Qty</th><th class="num">Min</th><th class="num">Value</th><th>Status</th><th></th></tr></thead><tbody>';
-      DB.items.forEach(function(i){var low=i.qty<=i.min;h+='<tr><td><b>'+D.esc(i.sku)+'</b></td><td>'+D.esc(i.name)+'</td><td>'+D.esc(i.loc)+'</td><td class="num">'+i.qty+' '+D.esc(i.unit)+'</td><td class="num">'+i.min+'</td><td class="num">'+D.money(i.qty*i.rate)+'</td><td>'+D.badge(low?'b-red':'b-green',low?'Reorder':'OK')+'</td><td class="row-actions"><button class="ibtn" data-act="rin" data-id="'+i.id+'">+ Receive</button><button class="ibtn" data-act="rout" data-id="'+i.id+'">− Issue</button></td></tr>';});
-      return h+'</tbody></table>';
+      var h=D.toolbar('New product','inew');
+      h+='<table><thead><tr><th>SKU</th><th>Product</th><th>Family</th><th>Loc</th><th class="num">Qty</th><th class="num">Min</th><th class="num">Value</th><th>Status</th><th></th></tr></thead><tbody>';
+      DB.items.forEach(function(i){var low=i.qty<=i.min;h+='<tr><td><b>'+D.esc(i.sku)+'</b></td><td>'+D.esc(i.name)+'</td><td>'+D.esc(i.fam)+'</td><td>'+D.esc(i.loc)+'</td><td class="num">'+i.qty+' '+D.esc(i.unit)+'</td><td class="num">'+i.min+'</td><td class="num">'+D.money(i.qty*i.rate)+'</td><td>'+D.badge(low?'b-red':'b-green',low?'Replenish':'OK')+'</td><td class="row-actions"><button class="ibtn" data-act="rin" data-id="'+i.id+'">+ Receipt</button><button class="ibtn" data-act="rout" data-id="'+i.id+'">&minus; Dispatch</button></td></tr>';});
+      return h+'<div class="hint" style="margin-top:8px">Receipts come from production (PPC); dispatches go out on delivery orders.</div>';
     },
     move:function(DB){
-      var h='<div class="hint" style="margin-bottom:12px">Every receipt and issue is logged here and updates stock instantly.</div>';
+      var h='<div class="hint" style="margin-bottom:12px">Every production receipt and dispatch is logged here and updates stock instantly.</div>';
       var rows=DB.movements.slice().reverse();
       if(!rows.length) return h+'<div class="empty">No movements yet.</div>';
-      h+='<table><thead><tr><th>Date</th><th>Item</th><th>Type</th><th class="num">Qty</th><th>Reference</th><th>By</th></tr></thead><tbody>'+rows.map(function(m){return '<tr><td>'+D.esc(m.date)+'</td><td>'+D.esc(m.name)+'</td><td>'+D.badge(m.type==='in'?'b-green':'b-amber',m.type==='in'?'IN':'OUT')+'</td><td class="num">'+m.qty+'</td><td>'+D.esc(m.ref)+'</td><td>'+D.esc(m.by)+'</td></tr>';}).join('')+'</tbody></table>';
+      h+='<table><thead><tr><th>Date</th><th>Item</th><th>Type</th><th class="num">Qty</th><th>Reference</th><th>By</th></tr></thead><tbody>'+rows.map(function(m){return '<tr><td>'+D.esc(m.date)+'</td><td>'+D.esc(m.name)+'</td><td>'+D.badge(m.type==='in'?'b-green':'b-amber',m.type==='in'?'RECEIPT':'DISPATCH')+'</td><td class="num">'+m.qty+'</td><td>'+D.esc(m.ref)+'</td><td>'+D.esc(m.by)+'</td></tr>';}).join('')+'</tbody></table>';
       return h;
     },
     loc:function(DB){
-      var zones={}; DB.items.forEach(function(i){var z=i.loc.split('-')[0];(zones[z]=zones[z]||[]).push(i);});
+      var zones={}; DB.items.forEach(function(i){(zones[i.fam]=zones[i.fam]||[]).push(i);});
       var h='<div class="grid3">';
-      Object.keys(zones).sort().forEach(function(z){var zn={A:'Raw material',B:'Finished goods',C:'Spares'}[z]||('Zone '+z);
-        h+='<div class="panel"><h3>Zone '+z+' <span class="hint">'+zn+'</span></h3><table><tbody>'+zones[z].map(function(i){return '<tr><td><b>'+D.esc(i.loc)+'</b> '+D.esc(i.name)+'</td><td class="num">'+i.qty+' '+D.esc(i.unit)+'</td></tr>';}).join('')+'</tbody></table></div>';});
+      Object.keys(zones).sort().forEach(function(z){
+        h+='<div class="panel"><h3>'+D.esc(z)+'</h3><table><tbody>'+zones[z].map(function(i){return '<tr><td><b>'+D.esc(i.loc)+'</b> '+D.esc(i.name)+'</td><td class="num">'+i.qty+' '+D.esc(i.unit)+'</td></tr>';}).join('')+'</tbody></table></div>';});
       return h+'</div>';
     }
   },
   actions:{
-    inew:function(){var html='<h3>New item</h3><div class="form-grid">'+D.field('SKU','n-sku','','','e.g. RM-ABC')+D.field('Name','n-name','')+D.field('Location','n-loc','','','e.g. A-04')+D.field('Unit','n-unit','kg')+D.field('Qty','n-qty',0,'number')+D.field('Min','n-min',0,'number')+D.field('Rate (Rs)','n-rate',0,'number')+'</div><div class="modal-foot"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-pri" id="n-save">Add</button></div>';
-      var bg=D.openModal(html);bg.querySelector('#n-save').addEventListener('click',function(){var n=D.val(bg,'n-name').trim();if(!n){D.toast('Enter a name');return;}D.upsert('items',{id:D.uid('i'),sku:D.val(bg,'n-sku')||('SKU-'+Math.floor(Math.random()*900+100)),name:n,loc:D.val(bg,'n-loc')||'A-00',unit:D.val(bg,'n-unit')||'pc',qty:Number(D.val(bg,'n-qty'))||0,min:Number(D.val(bg,'n-min'))||0,rate:Number(D.val(bg,'n-rate'))||0});bg.remove();D.toast('Item added');});},
-    rin:function(id){var i=D.find('items',id);if(!i)return;var q=parseInt(prompt('Receive quantity for '+i.name,'100'));if(q>0){i.qty+=q;D.upsert('items',i);D.coll('movements').push({id:D.uid('m'),sku:i.sku,name:i.name,type:'in',qty:q,ref:'Manual receipt',by:'You',date:T});D.upsert('movements',D.coll('movements').pop());D.toast('Received '+q+' '+i.unit);}},
-    rout:function(id){var i=D.find('items',id);if(!i)return;var q=parseInt(prompt('Issue quantity for '+i.name,'50'));if(q>0){i.qty=Math.max(0,i.qty-q);D.coll('movements').push({id:D.uid('m'),sku:i.sku,name:i.name,type:'out',qty:q,ref:'Manual issue',by:'You',date:T});D.upsert('items',i);D.toast('Issued '+q+' '+i.unit);}}
+    inew:function(){var html='<h3>New finished product</h3><div class="form-grid">'+D.field('SKU','n-sku','','','e.g. PIPE-160')+D.field('Name','n-name','')+D.selField('Family','n-fam','Pipe',['Pipe','Fitting','Tank','Garden','Other'])+D.field('Location','n-loc','FG-00')+D.field('Unit','n-unit','pc')+D.field('Qty','n-qty',0,'number')+D.field('Min','n-min',0,'number')+D.field('Rate (Rs)','n-rate',0,'number')+'</div><div class="modal-foot"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-pri" id="n-save">Add</button></div>';
+      var bg=D.openModal(html);bg.querySelector('#n-save').addEventListener('click',function(){var n=D.val(bg,'n-name').trim();if(!n){D.toast('Enter a name');return;}D.upsert('items',{id:D.uid('i'),sku:D.val(bg,'n-sku')||('FG-'+Math.floor(Math.random()*900+100)),name:n,fam:D.val(bg,'n-fam'),loc:D.val(bg,'n-loc')||'FG-00',unit:D.val(bg,'n-unit')||'pc',qty:Number(D.val(bg,'n-qty'))||0,min:Number(D.val(bg,'n-min'))||0,rate:Number(D.val(bg,'n-rate'))||0});bg.remove();D.toast('Product added');});},
+    rin:function(id){var i=D.find('items',id);if(!i)return;var q=parseInt(prompt('Production receipt quantity for '+i.name,'100'));if(q>0){i.qty+=q;D.upsert('items',i);D.coll('movements').push({id:D.uid('m'),sku:i.sku,name:i.name,type:'in',qty:q,ref:'Production receipt',by:'You',date:T});D.upsert('movements',D.coll('movements').pop());D.toast('Received '+q+' '+i.unit);}},
+    rout:function(id){var i=D.find('items',id);if(!i)return;var q=parseInt(prompt('Dispatch quantity for '+i.name,'50'));if(q>0){i.qty=Math.max(0,i.qty-q);D.coll('movements').push({id:D.uid('m'),sku:i.sku,name:i.name,type:'out',qty:q,ref:'Dispatch',by:'You',date:T});D.upsert('items',i);D.toast('Dispatched '+q+' '+i.unit);}}
   }
 });
 </script>

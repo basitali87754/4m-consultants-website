@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4M Store Demo</title><link rel="stylesheet" href="kit.css"></head><body></body>
+<script src="kit.js"></script>
+<script>
+var T=D.today();
+D.boot({
+  key:'4m_store_demo_v1', code:'STR', name:'Store Management',
+  sub:'Raw material, maintenance spares and scrap & regrind — receipts, issues and dealer sales',
+  nav:[{k:'dash',label:'Dashboard'},{k:'raw',label:'Raw Material'},{k:'spares',label:'Spares'},{k:'scrap',label:'Scrap & Regrind'}],
+  seed:{
+    raw:[
+      {id:'r1',sku:'RM-PVC-K67',name:'PVC Resin K-67',loc:'A-01',qty:1200,min:1500,unit:'kg',rate:255},
+      {id:'r2',sku:'RM-CACO3',name:'Calcium Carbonate (filler)',loc:'A-02',qty:4200,min:1000,unit:'kg',rate:65},
+      {id:'r3',sku:'RM-MB-WHT',name:'White Masterbatch',loc:'A-03',qty:180,min:200,unit:'kg',rate:420},
+      {id:'r4',sku:'RM-PPRC',name:'PPRC Raw (random copolymer)',loc:'A-04',qty:900,min:600,unit:'kg',rate:390},
+      {id:'r5',sku:'RM-STAB',name:'Stabiliser (Ca-Zn)',loc:'A-05',qty:140,min:120,unit:'kg',rate:520}
+    ],
+    spares:[
+      {id:'s1',sku:'SP-HTR',name:'Extruder Heater Band 2kW',loc:'C-01',qty:6,min:10,unit:'pc',rate:2800},
+      {id:'s2',sku:'SP-VFD',name:'VFD 7.5kW',loc:'C-02',qty:1,min:2,unit:'pc',rate:62000},
+      {id:'s3',sku:'SP-BRG',name:'Bearing 6205 ZZ',loc:'C-03',qty:3,min:8,unit:'pc',rate:650},
+      {id:'s4',sku:'SP-BELT',name:'V-belt B-75',loc:'C-04',qty:9,min:4,unit:'pc',rate:450},
+      {id:'s5',sku:'SP-CONT',name:'Contactor 25A',loc:'C-05',qty:14,min:6,unit:'pc',rate:1200}
+    ],
+    scrap:[
+      {id:'sc1',type:'Reject pipe',material:'PVC',qty:320,status:'In store',date:D.addDays(T,-5)},
+      {id:'sc2',type:'Runner & lump',material:'PVC',qty:140,status:'Regrind',date:D.addDays(T,-3)},
+      {id:'sc3',type:'Reject fitting',material:'PPRC',qty:85,status:'In store',date:D.addDays(T,-2)},
+      {id:'sc4',type:'Start-up lump',material:'PVC',qty:60,status:'Sold',dealer:'Al-Hamd Scrap',rate:35,amount:2100,date:D.addDays(T,-8)}
+    ]
+  },
+  views:{
+    dash:function(DB){
+      var rawval=DB.raw.reduce(function(a,i){return a+i.qty*i.rate;},0);
+      var rawlow=DB.raw.filter(function(i){return i.qty<=i.min;});
+      var sparelow=DB.spares.filter(function(i){return i.qty<=i.min;});
+      var instore=DB.scrap.filter(function(s){return s.status==='In store';}).reduce(function(a,s){return a+s.qty;},0);
+      var regrind=DB.scrap.filter(function(s){return s.status==='Regrind';}).reduce(function(a,s){return a+s.qty;},0);
+      var sold=DB.scrap.filter(function(s){return s.status==='Sold';}).reduce(function(a,s){return a+(s.amount||0);},0);
+      var h='<div class="kpis">'+D.kpi('machine','Raw material value',D.money(rawval),DB.raw.length+' materials')+D.kpi('man','Items to reorder',rawlow.length+sparelow.length,'raw + spares below min')+D.kpi('material','Scrap in store',instore+' kg','awaiting regrind/sale')+D.kpi('ink','Scrap sold',D.money(sold),'dealer sales')+'</div>';
+      var mx=Math.max(instore,regrind,1);
+      h+='<div class="grid2"><div class="panel"><h3>Reorder alerts</h3><table><tbody>'+(rawlow.concat(sparelow).map(function(i){return '<tr><td>'+D.esc(i.name)+'<div class="sub-txt">'+D.esc(i.sku)+'</div></td><td class="num">'+i.qty+' / min '+i.min+' '+D.esc(i.unit)+'</td></tr>';}).join('')||'<tr><td class="hint">All items above minimum.</td></tr>')+'</tbody></table></div>';
+      h+='<div class="panel"><h3>Scrap &amp; regrind</h3><div class="bars">'+D.barRow('In store',instore,mx,'var(--material)',instore+' kg')+D.barRow('To regrind',regrind,mx,'var(--machine)',regrind+' kg')+'</div><div class="hint" style="margin-top:8px">Regrind is reused in production; the rest is sold to scrap dealers.</div></div></div>';
+      return h;
+    },
+    raw:function(DB){
+      var h=D.toolbar('New material','rnew');
+      h+='<table><thead><tr><th>Code</th><th>Material</th><th>Loc</th><th class="num">Qty</th><th class="num">Min</th><th class="num">Value</th><th>Status</th><th></th></tr></thead><tbody>';
+      DB.raw.forEach(function(i){var low=i.qty<=i.min;h+='<tr><td><b>'+D.esc(i.sku)+'</b></td><td>'+D.esc(i.name)+'</td><td>'+D.esc(i.loc)+'</td><td class="num">'+i.qty+' '+D.esc(i.unit)+'</td><td class="num">'+i.min+'</td><td class="num">'+D.money(i.qty*i.rate)+'</td><td>'+D.badge(low?'b-red':'b-green',low?'Reorder':'OK')+'</td><td class="row-actions"><button class="ibtn" data-act="rawin" data-id="'+i.id+'">+ Receive</button><button class="ibtn" data-act="rawout" data-id="'+i.id+'">&minus; Issue</button></td></tr>';});
+      return h+'</tbody></table>';
+    },
+    spares:function(DB){
+      var h=D.toolbar('New spare','spnew');
+      h+='<table><thead><tr><th>Code</th><th>Spare</th><th>Loc</th><th class="num">Qty</th><th class="num">Min</th><th class="num">Value</th><th>Status</th><th></th></tr></thead><tbody>';
+      DB.spares.forEach(function(i){var low=i.qty<=i.min;h+='<tr><td><b>'+D.esc(i.sku)+'</b></td><td>'+D.esc(i.name)+'</td><td>'+D.esc(i.loc)+'</td><td class="num">'+i.qty+' '+D.esc(i.unit)+'</td><td class="num">'+i.min+'</td><td class="num">'+D.money(i.qty*i.rate)+'</td><td>'+D.badge(low?'b-red':'b-green',low?'Reorder':'OK')+'</td><td class="row-actions"><button class="ibtn" data-act="sparein" data-id="'+i.id+'">+ Receive</button><button class="ibtn" data-act="spareout" data-id="'+i.id+'">&minus; Issue</button></td></tr>';});
+      return h+'<div class="hint" style="margin-top:8px">Spares issued here are consumed by maintenance work orders in CMMS.</div>';
+    },
+    scrap:function(DB){
+      var instore=DB.scrap.filter(function(s){return s.status==='In store';}).reduce(function(a,s){return a+s.qty;},0);
+      var sold=DB.scrap.filter(function(s){return s.status==='Sold';}).reduce(function(a,s){return a+(s.amount||0);},0);
+      var h='<div class="hint" style="margin-bottom:12px">Record scrap from production, send it for regrind (reuse) or sell it to a scrap dealer. In store: <b>'+instore+' kg</b> &middot; Sold: <b>'+D.money(sold)+'</b></div>';
+      h+=D.toolbar('Log scrap','scadd');
+      h+='<table><thead><tr><th>Date</th><th>Type</th><th>Material</th><th class="num">Qty</th><th>Status</th><th>Dealer / Value</th><th></th></tr></thead><tbody>';
+      DB.scrap.slice().reverse().forEach(function(s){
+        var bc=s.status==='Sold'?'b-green':s.status==='Regrind'?'b-teal':'b-amber';
+        var deal=s.status==='Sold'?(D.esc(s.dealer||'')+' &middot; '+D.money(s.amount||0)):'';
+        var act=s.status==='In store'?('<button class="ibtn" data-act="scregrind" data-id="'+s.id+'">Regrind</button><button class="ibtn" data-act="ssell" data-id="'+s.id+'">Sell</button>'):'';
+        h+='<tr><td>'+D.esc(s.date)+'</td><td><b>'+D.esc(s.type)+'</b></td><td>'+D.esc(s.material)+'</td><td class="num">'+s.qty+' kg</td><td>'+D.badge(bc,s.status)+'</td><td>'+deal+'</td><td class="row-actions">'+act+'</td></tr>';
+      });
+      return h+'</tbody></table>';
+    }
+  },
+  actions:{
+    rnew:function(){var html='<h3>New raw material</h3><div class="form-grid">'+D.field('Code','n-sku','','','e.g. RM-ABC')+D.field('Name','n-name','')+D.field('Location','n-loc','A-00')+D.field('Unit','n-unit','kg')+D.field('Qty','n-qty',0,'number')+D.field('Min','n-min',0,'number')+D.field('Rate (Rs)','n-rate',0,'number')+'</div><div class="modal-foot"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-pri" id="n-save">Add</button></div>';
+      var bg=D.openModal(html);bg.querySelector('#n-save').addEventListener('click',function(){var n=D.val(bg,'n-name').trim();if(!n){D.toast('Enter a name');return;}D.upsert('raw',{id:D.uid('r'),sku:D.val(bg,'n-sku')||('RM-'+Math.floor(Math.random()*900+100)),name:n,loc:D.val(bg,'n-loc')||'A-00',unit:D.val(bg,'n-unit')||'kg',qty:Number(D.val(bg,'n-qty'))||0,min:Number(D.val(bg,'n-min'))||0,rate:Number(D.val(bg,'n-rate'))||0});bg.remove();D.toast('Material added');});},
+    spnew:function(){var html='<h3>New spare</h3><div class="form-grid">'+D.field('Code','n-sku','','','e.g. SP-ABC')+D.field('Name','n-name','')+D.field('Location','n-loc','C-00')+D.field('Unit','n-unit','pc')+D.field('Qty','n-qty',0,'number')+D.field('Min','n-min',0,'number')+D.field('Rate (Rs)','n-rate',0,'number')+'</div><div class="modal-foot"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-pri" id="n-save">Add</button></div>';
+      var bg=D.openModal(html);bg.querySelector('#n-save').addEventListener('click',function(){var n=D.val(bg,'n-name').trim();if(!n){D.toast('Enter a name');return;}D.upsert('spares',{id:D.uid('s'),sku:D.val(bg,'n-sku')||('SP-'+Math.floor(Math.random()*900+100)),name:n,loc:D.val(bg,'n-loc')||'C-00',unit:D.val(bg,'n-unit')||'pc',qty:Number(D.val(bg,'n-qty'))||0,min:Number(D.val(bg,'n-min'))||0,rate:Number(D.val(bg,'n-rate'))||0});bg.remove();D.toast('Spare added');});},
+    rawin:function(id){var i=D.find('raw',id);if(!i)return;var q=parseInt(prompt('Receive quantity (kg) for '+i.name,'500'));if(q>0){i.qty+=q;D.upsert('raw',i);D.toast('Received '+q+' '+i.unit);}},
+    rawout:function(id){var i=D.find('raw',id);if(!i)return;var q=parseInt(prompt('Issue to production (kg) for '+i.name,'200'));if(q>0){i.qty=Math.max(0,i.qty-q);D.upsert('raw',i);D.toast('Issued '+q+' '+i.unit);}},
+    sparein:function(id){var i=D.find('spares',id);if(!i)return;var q=parseInt(prompt('Receive quantity for '+i.name,'5'));if(q>0){i.qty+=q;D.upsert('spares',i);D.toast('Received '+q+' '+i.unit);}},
+    spareout:function(id){var i=D.find('spares',id);if(!i)return;var q=parseInt(prompt('Issue to maintenance for '+i.name,'1'));if(q>0){i.qty=Math.max(0,i.qty-q);D.upsert('spares',i);D.toast('Issued '+q+' '+i.unit);}},
+    scadd:function(){var html='<h3>Log scrap</h3><div class="form-grid">'+D.selField('Type','n-type','Reject pipe',['Reject pipe','Reject fitting','Runner & lump','Start-up lump','Floor sweep'])+D.selField('Material','n-mat','PVC',['PVC','PPRC','HDPE','Other'])+D.field('Quantity (kg)','n-qty',0,'number')+'</div><div class="modal-foot"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-pri" id="n-save">Add</button></div>';
+      var bg=D.openModal(html);bg.querySelector('#n-save').addEventListener('click',function(){var q=Number(D.val(bg,'n-qty'))||0;if(q<=0){D.toast('Enter a quantity');return;}D.coll('scrap').push({id:D.uid('sc'),type:D.val(bg,'n-type'),material:D.val(bg,'n-mat'),qty:q,status:'In store',date:T});D.upsert('scrap',D.coll('scrap').pop());bg.remove();D.toast('Scrap logged');});},
+    scregrind:function(id){var s=D.find('scrap',id);if(!s)return;s.status='Regrind';D.upsert('scrap',s);D.toast(s.qty+' kg sent for regrind — will be reused in production');},
+    ssell:function(id){var s=D.find('scrap',id);if(!s)return;var dealer=prompt('Scrap dealer name','Al-Hamd Scrap');if(!dealer)return;var rate=parseFloat(prompt('Rate per kg (Rs)','35'));if(rate>0){s.status='Sold';s.dealer=dealer;s.rate=rate;s.amount=Math.round(s.qty*rate);D.upsert('scrap',s);D.toast('Sold '+s.qty+' kg to '+dealer+' for '+D.money(s.amount));}}
+  }
+});
+</script>
+</html>
