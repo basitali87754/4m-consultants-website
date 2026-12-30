@@ -3,3 +3,4 @@ deployment:
   tasks:
     - export DEPLOYPATH=/home3/mconsult/public_html/
     - /bin/cp -f index.html "$DEPLOYPATH"
+    - /bin/cp -rf staff "$DEPLOYPATH"
