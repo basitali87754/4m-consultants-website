@@ -18,7 +18,7 @@ header('Content-Type: application/json; charset=utf-8');
 header('Content-Disposition: attachment; filename="4M-Business-Manager-backup-'.date('Y-m-d').'.json"');
 $pdo = pdo_db();
 $out = ['app'=>'4M Business Manager','exportedAt'=>date('c'),'data'=>[]];
-foreach(['users','items','quotations','visits','finance','stockmoves','activity','meta'] as $c){
+foreach(['users','items','quotations','visits','finance','stockmoves','activity','customers','meta'] as $c){
   $st = $pdo->prepare("SELECT data FROM records WHERE coll=? ORDER BY updated_at ASC"); $st->execute([$c]);
   $rows = []; foreach($st as $r){ $rows[] = json_decode($r['data'], true); }
   $out['data'][$c] = $rows;
