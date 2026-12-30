@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4M Consultants — Man · Machine · Material · Method | Industrial consulting, Lahore</title>
+<meta name="description" content="4M Consultants helps plastics and manufacturing plants cut cost and downtime across Man, Machine, Material and Method. Based in Bahria Orchard, Lahore.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.16/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.16/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.16/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.16/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5.0.18/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5.0.18/700.css">
+<style>
+:root{
+  --ink:#12262B; --man:#E4572E; --machine:#0E7C7B; --material:#F2A541; --method:#12262B;
+  --paper:#FFFFFF; --mist:#F4F7F8; --line:#E2E9EC; --muted:#51646B; --soft:#9FB3BA;
+  --maxw:1140px;
+  --head:'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --body:'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--body);color:var(--ink);background:var(--paper);line-height:1.6;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--head);line-height:1.08;margin:0;letter-spacing:-.02em}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+.stripe{height:6px;display:grid;grid-template-columns:repeat(4,1fr)}
+.stripe span:nth-child(1){background:var(--man)}.stripe span:nth-child(2){background:var(--machine)}.stripe span:nth-child(3){background:var(--material)}.stripe span:nth-child(4){background:var(--ink)}
+
+/* nav */
+header{position:sticky;top:0;z-index:50;background:rgba(18,38,43,.92);backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,255,255,.08)}
+nav{display:flex;align-items:center;justify-content:space-between;height:68px}
+.brand{display:flex;align-items:center;gap:12px;color:#fff}
+.logo{display:grid;grid-template-columns:14px 14px;gap:3px}
+.logo span{width:14px;height:14px;border-radius:4px;display:block}
+.logo span:nth-child(1){background:var(--man)}.logo span:nth-child(2){background:var(--machine)}.logo span:nth-child(3){background:var(--material)}.logo span:nth-child(4){background:#fff}
+.brand b{font-family:var(--head);font-weight:700;font-size:20px;letter-spacing:.3px}
+.brand small{display:block;font-size:9px;letter-spacing:3px;color:var(--soft);font-weight:500;margin-top:-2px}
+.navlinks{display:flex;align-items:center;gap:30px}
+.navlinks a{color:#D6E0E3;font-size:14.5px;font-weight:500}
+.navlinks a:hover{color:#fff}
+.btn{display:inline-flex;align-items:center;gap:8px;font-weight:600;border-radius:999px;padding:11px 22px;font-size:14.5px;transition:.15s;cursor:pointer;border:0}
+.btn-wa{background:var(--material);color:var(--ink)}
+.btn-wa:hover{filter:brightness(1.05)}
+.btn-ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.3)}
+.btn-ghost:hover{border-color:#fff}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-dark:hover{filter:brightness(1.15)}
+.menu-toggle{display:none;background:none;border:0;color:#fff;cursor:pointer}
+
+/* hero */
+.hero{background:var(--ink);color:#fff;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-120px;top:-120px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle at center,rgba(14,124,123,.45),transparent 70%)}
+.hero-in{padding:92px 0 104px;position:relative;z-index:1;max-width:760px}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;font-size:12px;font-weight:700;letter-spacing:2px;color:var(--material);text-transform:uppercase;margin-bottom:22px}
+.hero h1{font-size:clamp(34px,6vw,62px);font-weight:700}
+.hero h1 .u{border-bottom:4px solid var(--man);padding-bottom:2px}
+.hero p{font-size:clamp(16px,2.2vw,20px);color:#C9D7DB;margin:24px 0 34px;max-width:620px}
+.hero-cta{display:flex;flex-wrap:wrap;gap:14px}
+.pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:40px}
+.pill{font-family:var(--head);font-weight:700;font-size:14px;padding:8px 18px;border-radius:999px;color:var(--ink)}
+.pill.man{background:var(--man);color:#fff}.pill.machine{background:var(--machine);color:#fff}.pill.material{background:var(--material)}.pill.method{background:#fff}
+
+/* sections */
+section{padding:84px 0}
+.sec-head{max-width:640px;margin-bottom:46px}
+.sec-head .tag{font-size:12px;font-weight:700;letter-spacing:2px;color:var(--machine);text-transform:uppercase}
+.sec-head h2{font-size:clamp(28px,4vw,40px);font-weight:700;margin-top:10px}
+.sec-head p{color:var(--muted);margin-top:14px;font-size:17px}
+
+/* pillars */
+.pillars{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.pcard{border-radius:20px;padding:30px;color:#fff;position:relative;overflow:hidden;min-height:230px;display:flex;flex-direction:column}
+.pcard.man{background:var(--man)}.pcard.machine{background:var(--machine)}.pcard.material{background:var(--material);color:var(--ink)}.pcard.method{background:var(--ink)}
+.pcard h3{font-size:28px;font-weight:700}
+.pcard .lead{font-weight:600;margin:6px 0 16px;opacity:.95}
+.pcard ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;font-size:14.5px}
+.pcard li{display:flex;gap:9px}
+.pcard li::before{content:"";flex:0 0 auto;width:7px;height:7px;border-radius:2px;background:currentColor;margin-top:8px;opacity:.6}
+.pcard .big{position:absolute;right:18px;bottom:-14px;font-family:var(--head);font-weight:700;font-size:110px;opacity:.12;line-height:1}
+
+/* approach */
+.approach{background:var(--mist)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.step{background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px 22px}
+.step .n{font-family:var(--head);font-weight:700;font-size:34px}
+.step:nth-child(1) .n{color:var(--man)}.step:nth-child(2) .n{color:var(--machine)}.step:nth-child(3) .n{color:#C9821C}.step:nth-child(4) .n{color:var(--ink)}
+.step h3{font-size:19px;font-weight:700;margin:8px 0 8px}
+.step p{font-size:14px;color:var(--muted);margin:0}
+
+/* digital */
+.dgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.dcard{border:1px solid var(--line);border-radius:16px;padding:22px}
+.dcard b{font-family:var(--head);font-size:22px;color:var(--machine)}
+.dcard span{display:block;color:var(--muted);font-size:14px;margin-top:4px}
+
+/* clients band */
+.band{background:var(--ink);color:#fff;border-radius:24px;padding:46px;display:flex;gap:40px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.band h2{font-size:clamp(24px,3.5vw,34px);font-weight:700;max-width:560px}
+.band p{color:#C9D7DB;margin-top:12px;max-width:520px}
+
+/* contact */
+.contact{background:var(--mist)}
+.cgrid{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:start}
+.crow{display:flex;gap:14px;align-items:flex-start;padding:16px 0;border-bottom:1px solid var(--line)}
+.crow:last-child{border-bottom:0}
+.cico{flex:0 0 auto;width:40px;height:40px;border-radius:11px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--machine)}
+.crow .l{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--soft);font-weight:700}
+.crow .v{font-size:16px;font-weight:600;margin-top:2px}
+.card-cta{background:#fff;border:1px solid var(--line);border-radius:20px;padding:30px}
+.card-cta h3{font-size:22px;font-weight:700}
+.card-cta p{color:var(--muted);margin:10px 0 20px;font-size:15px}
+.social{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.social a{width:42px;height:42px;border-radius:12px;background:var(--mist);display:flex;align-items:center;justify-content:center;border:1px solid var(--line);color:var(--ink)}
+.social a:hover{background:var(--ink);color:#fff}
+
+/* footer */
+footer{background:var(--ink);color:#B9C6CB}
+.foot{padding:52px 0 30px;display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
+.foot .brand b{color:#fff}
+.foot a{color:#B9C6CB}.foot a:hover{color:#fff}
+.foot-links{display:flex;gap:28px;flex-wrap:wrap;font-size:14.5px}
+.copy{border-top:1px solid rgba(255,255,255,.1);padding:18px 0;font-size:13px;color:#8098A0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+
+@media(max-width:860px){
+  .pillars{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr 1fr}
+  .dgrid{grid-template-columns:1fr 1fr}
+  .cgrid{grid-template-columns:1fr}
+  .navlinks{position:fixed;inset:68px 0 auto 0;background:var(--ink);flex-direction:column;align-items:flex-start;gap:0;padding:8px 24px 20px;border-bottom:1px solid rgba(255,255,255,.1);display:none}
+  .navlinks.open{display:flex}
+  .navlinks a{padding:12px 0;width:100%;border-bottom:1px solid rgba(255,255,255,.06)}
+  .navlinks .btn-wa{margin-top:12px}
+  .menu-toggle{display:block}
+}
+@media(max-width:480px){
+  .steps{grid-template-columns:1fr}
+  .dgrid{grid-template-columns:1fr}
+  .band{padding:32px}
+}
+
+/* clickable pillar cards */
+a.pcard{text-decoration:none;cursor:pointer;transition:transform .18s, box-shadow .18s}
+a.pcard:hover{transform:translateY(-4px);box-shadow:0 18px 40px -18px rgba(18,38,43,.5)}
+.pcard .explore{position:absolute;right:26px;top:26px;font-family:var(--body);font-weight:700;font-size:13px;opacity:0;transform:translateX(-6px);transition:.18s;letter-spacing:.3px}
+a.pcard:hover .explore{opacity:.95;transform:translateX(0)}
+
+/* detail pages */
+.detail[hidden]{display:none}
+.dhero{padding:64px 0 54px}
+.dhero.man{background:var(--man)}.dhero.machine{background:var(--machine)}.dhero.material{background:var(--material)}.dhero.method{background:var(--ink)}
+.dhero.on-dark{color:#fff}.dhero.on-light{color:var(--ink)}
+.crumb{display:inline-block;font-weight:600;font-size:14px;opacity:.9;margin-bottom:22px}
+.crumb:hover{opacity:1}
+.dhero-tag{font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;opacity:.8}
+.dhero h1{font-size:clamp(40px,7vw,72px);font-weight:700;margin:8px 0 10px}
+.dhero p{font-size:clamp(17px,2.4vw,22px);font-weight:500;opacity:.95;margin:0;max-width:620px}
+.dbody{display:grid;grid-template-columns:1fr 320px;gap:48px;padding:60px 24px 20px}
+.dmain section{margin-bottom:40px}
+.dmain h2{font-size:26px;font-weight:700;margin-bottom:18px}
+.lede{font-size:18px;color:var(--muted);margin:0}
+.dlist{display:grid;gap:14px}
+.dl{display:flex;gap:14px;align-items:flex-start;background:var(--mist);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.dl-ic{flex:0 0 auto;width:30px;height:30px;border-radius:9px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--machine)}
+.dl b{display:block;font-size:16px}.dl span{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.dsteps{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.dstep{display:flex;gap:14px;align-items:flex-start;padding:4px 2px}
+.dn{font-family:var(--head);font-weight:700;font-size:26px;color:var(--machine)}
+.dstep b{display:block;font-size:17px}.dstep span{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+ul.solve{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+ul.solve li{display:flex;gap:12px;align-items:flex-start;font-size:15px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.xi{flex:0 0 auto;width:24px;height:24px;border-radius:7px;background:#FDECE7;color:var(--man);display:flex;align-items:center;justify-content:center}
+.dcta{background:var(--ink);color:#fff;border-radius:18px;padding:28px;display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:8px}
+.dcta b{display:block;font-family:var(--head);font-size:20px}.dcta span{display:block;color:#C9D7DB;font-size:14px;margin-top:4px}
+.dcta-btns{display:flex;gap:10px;flex-wrap:wrap}
+.dside{position:sticky;top:90px;align-self:start;display:flex;flex-direction:column;gap:16px}
+.dcard-facts{border:1px solid var(--line);border-radius:16px;padding:22px;background:#fff}
+.fk{font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--soft)}
+.dcard-facts ul{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.dcard-facts li{font-size:15px;font-weight:500;padding-left:20px;position:relative}
+.dcard-facts li::before{content:"";position:absolute;left:0;top:7px;width:8px;height:8px;border-radius:2px;background:var(--material)}
+.contact-mini{display:flex;flex-direction:column;gap:6px}
+.contact-mini a,.contact-mini span{font-size:15px;color:var(--ink)}
+.contact-mini a:hover{color:var(--machine)}
+.otherwrap{padding:30px 0 70px;border-top:1px solid var(--line);margin-top:10px}
+.others{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+.op{border-radius:16px;padding:22px;color:#fff;display:flex;flex-direction:column;gap:4px;transition:transform .15s}
+.op:hover{transform:translateY(-3px)}
+.op.man{background:var(--man)}.op.machine{background:var(--machine)}.op.material{background:var(--material);color:var(--ink)}.op.method{background:var(--ink)}
+.op b{font-family:var(--head);font-size:22px}.op span{font-size:13.5px;opacity:.92}.op em{font-style:normal;font-weight:700;font-size:13px;margin-top:6px}
+@media(max-width:860px){
+  .dbody{grid-template-columns:1fr}
+  .dside{position:static}
+  .dsteps,ul.solve,.others{grid-template-columns:1fr}
+}
+
+/* clickable digital-factory cards */
+a.dcard{cursor:pointer;display:block;position:relative;transition:transform .16s, box-shadow .16s, border-color .16s}
+a.dcard:hover{transform:translateY(-3px);box-shadow:0 14px 34px -18px rgba(18,38,43,.45);border-color:var(--machine)}
+a.dcard .go{display:block;font-size:13px;font-weight:700;color:var(--machine)!important;margin-top:12px;opacity:0;transform:translateX(-5px);transition:.16s}
+a.dcard:hover .go{opacity:1;transform:translateX(0)}
+.digcta{margin-top:28px}
+.op.sys{background:var(--mist);color:var(--ink);border:1px solid var(--line)}
+.op.sys b{color:var(--machine)}.op.sys em{color:var(--machine)}
+
+/* book a demo */
+.formgrid{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:start}
+.dform{background:#fff;border:1px solid var(--line);border-radius:20px;padding:28px}
+.dform .fld{margin-bottom:16px}
+.dform label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.dform input,.dform select,.dform textarea{width:100%;font-family:var(--body);font-size:15px;padding:12px 14px;border:1px solid var(--line);border-radius:11px;background:var(--mist);color:var(--ink)}
+.dform input:focus,.dform select:focus,.dform textarea:focus{outline:2px solid var(--machine);outline-offset:1px;background:#fff}
+.dform textarea{min-height:92px;resize:vertical}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.dform .btn{width:100%;justify-content:center;margin-top:4px}
+.formnote{font-size:13px;color:var(--muted);margin-top:14px;text-align:center}
+.formnote a{color:var(--machine);font-weight:600}
+.whatexpect{display:flex;flex-direction:column;gap:18px}
+.we{display:flex;gap:14px;align-items:flex-start}
+.we-ic{flex:0 0 auto;width:36px;height:36px;border-radius:10px;background:var(--machine);color:#fff;display:flex;align-items:center;justify-content:center}
+.we b{display:block;font-size:16px}.we span{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+@media(max-width:860px){.formgrid{grid-template-columns:1fr}.frow{grid-template-columns:1fr}}
+
+
+@media print{
+  *{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+  header{position:static !important}
+  .detail{display:block !important}
+  #home{display:block !important}
+  article.detail{break-before:page; page-break-before:always}
+  .pcard,.step,.dcard,.dl,.dstep,.op,.crow{break-inside:avoid; page-break-inside:avoid}
+  .sec-head{break-after:avoid}
+  .dside{position:static !important}
+  .explore,.go,.menu-toggle{display:none !important}
+  a{color:inherit}
+  /* FORCE desktop (laptop) grid layout regardless of print viewport width */
+  .pillars{grid-template-columns:repeat(2,1fr) !important}
+  .steps{grid-template-columns:repeat(4,1fr) !important}
+  .dgrid{grid-template-columns:repeat(3,1fr) !important}
+  .cgrid{grid-template-columns:1.1fr .9fr !important}
+  .dbody{grid-template-columns:1fr 320px !important}
+  .dsteps{grid-template-columns:1fr 1fr !important}
+  ul.solve{grid-template-columns:1fr 1fr !important}
+  .others{grid-template-columns:repeat(3,1fr) !important}
+  .navlinks{position:static !important; flex-direction:row !important; display:flex !important; background:transparent !important; padding:0 !important; border:0 !important}
+}
+@page{size:1200px 1700px; margin:0}
+</style>
+</head>
+<body>
+<div class="stripe"><span></span><span></span><span></span><span></span></div>
+
+<header>
+  <nav class="wrap">
+    <a class="brand" href="#top">
+      <span class="logo"><span></span><span></span><span></span><span></span></span>
+      <span><b>4M</b><small>CONSULTANTS</small></span>
+    </a>
+    <div class="navlinks" id="nav">
+      <a href="#services">Services</a>
+      <a href="#approach">Approach</a>
+      <a href="#digital">Digital Factory</a>
+      <a href="#contact">Contact</a>
+      <a href="#demo">Book a demo</a>
+      <a class="btn btn-wa" href="https://wa.me/923399118855" target="_blank" rel="noopener">WhatsApp us</a>
+    </div>
+    <button class="menu-toggle" id="burger" aria-label="Menu">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main id="top">
+  <div id="home">
+  <!-- HERO -->
+  <section class="hero" style="padding:0">
+    <div class="wrap hero-in">
+      <span class="eyebrow">Man · Machine · Material · Method</span>
+      <h1>Every plant problem has <span class="u">four roots.</span></h1>
+      <p>4M Consultants is an industrial consultancy for plastics and manufacturing plants. We check all four roots — people, equipment, inputs and method — fix what is really failing, and help your plant run at lower cost with less downtime.</p>
+      <div class="hero-cta">
+        <a class="btn btn-wa" href="https://wa.me/923399118855" target="_blank" rel="noopener">Book a plant assessment</a>
+        <a class="btn btn-ghost" href="#services">See our services</a>
+      </div>
+      <div class="pills">
+        <span class="pill man">Man</span><span class="pill machine">Machine</span><span class="pill material">Material</span><span class="pill method">Method</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES / PILLARS -->
+  <section id="services">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="tag">Our services</span>
+        <h2>One firm. Four areas of expertise.</h2>
+        <p>Established and led by a group of highly experienced engineers in chemical, polymer and electrical engineering, who have worked on real production floors.</p>
+      </div>
+      <div class="pillars">
+        <a class="pcard man" href="#man">
+          <h3>Man</h3><div class="lead">The right people, with the right skills.</div>
+          <ul><li>Skilled operators for any factory</li><li>Technical staff: electrical, mechanical, process</li><li>Shift &amp; project-based staffing</li><li>Emergency line-down support</li></ul>
+          <span class="big">M</span><span class="explore">Explore →</span>
+        </a>
+        <a class="pcard machine" href="#machine">
+          <h3>Machine</h3><div class="lead">Equipment that runs when you need it.</div>
+          <ul><li>Machine selection for new lines</li><li>Upgrades to the latest technology</li><li>Energy-saving retrofits</li><li>Preventive maintenance &amp; AMC</li></ul>
+          <span class="big">M</span><span class="explore">Explore →</span>
+        </a>
+        <a class="pcard material" href="#material">
+          <h3>Material</h3><div class="lead">The right input, in stock, at the right cost.</div>
+          <ul><li>Plastic raw materials at competitive rates</li><li>Spares for Chinese &amp; European machines</li><li>Consumables, delivered fast</li><li>Smart stock planning</li></ul>
+          <span class="big">M</span><span class="explore">Explore →</span>
+        </a>
+        <a class="pcard method" href="#method">
+          <h3>Method</h3><div class="lead">A better way of doing the work.</div>
+          <ul><li>SOPs, work procedures &amp; implementation</li><li>Production &amp; maintenance practices</li><li>Hands-on training for operators &amp; staff</li><li>Cost-saving audits</li></ul>
+          <span class="big">M</span><span class="explore">Explore →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- APPROACH -->
+  <section id="approach" class="approach">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="tag">How we work</span>
+        <h2>From assessment to lasting results.</h2>
+        <p>Most breakdowns, rejects and losses get fixed at the symptom — and come back. The 4M method checks people, equipment, inputs and method together, so a fault turns into a lasting improvement.</p>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="n">01</div><h3>Assess</h3><p>Site visit, data review and floor walk across all four Ms.</p></div>
+        <div class="step"><div class="n">02</div><h3>Analyse</h3><p>Root-cause and gap analysis with clear, ranked findings.</p></div>
+        <div class="step"><div class="n">03</div><h3>Act</h3><p>Fixes, systems and training, done with your team on site.</p></div>
+        <div class="step"><div class="n">04</div><h3>Sustain</h3><p>KPIs, reviews and follow-up so the results hold.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DIGITAL FACTORY -->
+  <section id="digital">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="tag">Digital factory solutions</span>
+        <h2>Software to plan, control and sustain.</h2>
+        <p>We help plants adopt practical, software-based systems your own team can run.</p>
+      </div>
+      <div class="dgrid">
+        <a class="dcard" href="#mrp"><b>MRP</b><span>Material Resource Planning</span><span class="go">Open →</span></a>
+        <a class="dcard" href="#ppc"><b>PPC</b><span>Production Planning &amp; Control</span><span class="go">Open →</span></a>
+        <a class="dcard" href="#pms"><b>PMS</b><span>Project Management System</span><span class="go">Open →</span></a>
+        <a class="dcard" href="#qms"><b>QMS</b><span>Quality Management System</span><span class="go">Open →</span></a>
+        <a class="dcard" href="#cmms"><b>CMMS</b><span>Computerized Maintenance Management</span><span class="go">Open →</span></a>
+        <a class="dcard" href="#wms"><b>WMS</b><span>Warehouse Management System</span><span class="go">Open →</span></a>
+      </div>
+      <div class="digcta"><a class="btn btn-dark" href="#demo">Book a demo →</a></div>
+    </div>
+  </section>
+
+  <!-- CLIENTS BAND -->
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="band">
+        <div>
+          <h2>One partner, complete solutions.</h2>
+          <p>Plastic pipe, fittings and molding plants, cable and wire units, and other process and discrete manufacturers across Punjab.</p>
+        </div>
+        <a class="btn btn-wa" href="https://wa.me/923399118855" target="_blank" rel="noopener">Talk to us on WhatsApp</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="contact">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="tag">Get in touch</span>
+        <h2>Let's find your four roots.</h2>
+      </div>
+      <div class="cgrid">
+        <div>
+          <div class="crow">
+            <div class="cico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+            <div><div class="l">Office</div><div class="v">Office No. 4, Plaza C-10, Ground Floor,<br>Bahria Orchard, Lahore, Pakistan</div></div>
+          </div>
+          <div class="crow">
+            <div class="cico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.9.7 2.8a2 2 0 0 1-.4 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></div>
+            <div><div class="l">Phone / WhatsApp</div><div class="v"><a href="tel:+923399118855">+92 339 9118855</a></div></div>
+          </div>
+          <div class="crow">
+            <div class="cico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/></svg></div>
+            <div><div class="l">Email</div><div class="v"><a href="mailto:info@4m-consultants.com">info@4m-consultants.com</a></div></div>
+          </div>
+          <div class="crow">
+            <div class="cico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20z"/></svg></div>
+            <div><div class="l">Web</div><div class="v">www.4m-consultants.com</div></div>
+          </div>
+        </div>
+        <div class="card-cta">
+          <h3>Book a 4M plant assessment</h3>
+          <p>A one-time assessment, a fixed-scope project, or a monthly retainer with regular site visits. Tell us what's stopping your line.</p>
+          <a class="btn btn-dark" href="https://wa.me/923399118855" target="_blank" rel="noopener" style="width:100%;justify-content:center">Message us on WhatsApp</a>
+          <a class="btn btn-ghost" href="mailto:info@4m-consultants.com" style="width:100%;justify-content:center;color:var(--ink);border-color:var(--line);margin-top:10px">Send an email</a>
+          <div class="social">
+            <a href="https://www.linkedin.com/company/4m-consultants-com" target="_blank" rel="noopener" aria-label="LinkedIn"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5A2.5 2.5 0 1 1 0 3.5a2.5 2.5 0 0 1 4.98 0zM.5 8h4v13h-4zM8 8h3.8v1.8h.05c.53-1 1.84-2.05 3.78-2.05C19.4 7.75 21 10 21 13.5V21h-4v-6.6c0-1.57-.03-3.6-2.2-3.6s-2.53 1.7-2.53 3.48V21H8z"/></svg></a>
+            <a href="https://www.facebook.com/4M.Consultants" target="_blank" rel="noopener" aria-label="Facebook"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.2c-1.2 0-1.6.76-1.6 1.54V12h2.7l-.43 2.9h-2.27v7A10 10 0 0 0 22 12z"/></svg></a>
+            <a href="https://wa.me/923399118855" target="_blank" rel="noopener" aria-label="WhatsApp"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.5 15.3L2 22l4.8-1.5A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.9.9-2.8-.2-.3A8 8 0 1 1 12 20zm4.5-5.9c-.25-.12-1.47-.72-1.7-.8s-.4-.13-.56.12-.64.8-.79.97-.3.18-.55.06a6.5 6.5 0 0 1-1.9-1.18 7.3 7.3 0 0 1-1.35-1.68c-.14-.24 0-.37.1-.5s.25-.3.37-.44a1.7 1.7 0 0 0 .25-.42.46.46 0 0 0 0-.43c-.06-.12-.56-1.35-.77-1.84s-.4-.42-.56-.43h-.48a.92.92 0 0 0-.66.3 2.78 2.78 0 0 0-.87 2.07 4.83 4.83 0 0 0 1 2.56 11 11 0 0 0 4.2 3.72c.59.25 1.04.4 1.4.52a3.4 3.4 0 0 0 1.55.1c.47-.07 1.47-.6 1.68-1.18s.2-1.08.14-1.18-.22-.17-.47-.3z"/></svg></a>
+            <a href="https://www.instagram.com/4m.consultants/" target="_blank" rel="noopener" aria-label="Instagram"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.2c3.2 0 3.6 0 4.9.07 1.2.06 1.8.25 2.2.42.56.22.96.48 1.38.9.42.42.68.82.9 1.38.17.4.36 1 .42 2.2.06 1.3.07 1.7.07 4.9s0 3.6-.07 4.9c-.06 1.2-.25 1.8-.42 2.2a3.7 3.7 0 0 1-.9 1.38c-.42.42-.82.68-1.38.9-.4.17-1 .36-2.2.42-1.3.06-1.7.07-4.9.07s-3.6 0-4.9-.07c-1.2-.06-1.8-.25-2.2-.42a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.17-.4-.36-1-.42-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.07-4.9c.06-1.2.25-1.8.42-2.2.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.4-.17 1-.36 2.2-.42C8.4 2.2 8.8 2.2 12 2.2zm0 1.8c-3.1 0-3.5 0-4.7.07-1.1.05-1.7.24-2.1.4-.5.2-.9.44-1.3.84-.4.4-.64.8-.84 1.3-.16.4-.35 1-.4 2.1C2.6 9.9 2.6 10.3 2.6 12s0 2.1.06 3.3c.05 1.1.24 1.7.4 2.1.2.5.44.9.84 1.3.4.4.8.64 1.3.84.4.16 1 .35 2.1.4 1.2.06 1.6.07 4.7.07s3.5 0 4.7-.07c1.1-.05 1.7-.24 2.1-.4.5-.2.9-.44 1.3-.84.4-.4.64-.8.84-1.3.16-.4.35-1 .4-2.1.06-1.2.07-1.6.07-3.3s0-2.1-.07-3.3c-.05-1.1-.24-1.7-.4-2.1a3.5 3.5 0 0 0-.84-1.3 3.5 3.5 0 0 0-1.3-.84c-.4-.16-1-.35-2.1-.4C15.5 4 15.1 4 12 4zm0 3.1a4.9 4.9 0 1 1 0 9.8 4.9 4.9 0 0 1 0-9.8zm0 1.8a3.1 3.1 0 1 0 0 6.2 3.1 3.1 0 0 0 0-6.2zm5.1-.3a1.15 1.15 0 1 1-2.3 0 1.15 1.15 0 0 1 2.3 0z"/></svg></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  </div><!--/home-->
+<article class="detail" id="man">
+  <div class="dhero man on-dark">
+    <div class="wrap">
+      <a class="crumb" href="#top">← Back to home</a>
+      <div class="dhero-tag">Service · 4M</div>
+      <h1>Man</h1>
+      <p>The right people, with the right skills.</p>
+    </div>
+  </div>
+  <div class="wrap dbody">
+    <div class="dmain">
+      <section><h2>Overview</h2><p class="lede">A plant runs on its people. Most unplanned stoppages, high reject rates and quality swings trace back to skill gaps, thin staffing or over-dependence on one key operator. 4M builds the human side of your plant so production does not stop when a person is absent.</p></section>
+      <section><h2>What we deliver</h2><div class="dlist"><div class="dl"><div class="dl-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div><b>Skilled operators</b><span>Trained operators for extrusion, injection and blow-molding lines, mixers, belling and utilities.</span></div></div><div class="dl"><div class="dl-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div><b>Technical staff</b><span>Electrical, mechanical and process technicians who can run and fix the floor, not just watch it.</span></div></div><div class="dl"><div class="dl-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div><b>Shift & project staffing</b><span>Full-shift teams or short project crews, scaled to your production plan.</span></div></div><div class="dl"><div class="dl-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div><b>Emergency line-down support</b><span>Rapid on-site help when a line stops and every hour counts.</span></div></div></div></section>
+      <section><h2>How we work</h2><div class="dsteps"><div class="dstep"><div class="dn">01</div><div><b>Assess</b><span>We map your manpower against the machines, shifts and output you actually need.</span></div></div><div class="dstep"><div class="dn">02</div><div><b>Source & train</b><span>We bring in or train operators and technicians to a clear skill standard.</span></div></div><div class="dstep"><div class="dn">03</div><div><b>Deploy</b><span>We place the team on your floor with a shift and relief plan.</span></div></div><div class="dstep"><div class="dn">04</div><div><b>Supervise</b><span>We supervise, measure and hand over a team your own managers can run.</span></div></div></div></section>
+      <section><h2>Problems we solve</h2><ul class="solve"><li><span class="xi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>Frequent stoppages caused by untrained operators</li><li><span class="xi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>High rejects from inconsistent machine handling</li><li><span class="xi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>One key person the whole line depends on</li><li><span class="xi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>Scramble to staff a new line or a second shift</li></ul></section>
+      <div class="dcta">
+        <div><b>Ready to fix the man side of your plant?</b><span>Book a 4M plant assessment and we'll start where it hurts most.</span></div>
+        <div class="dcta-btns"><a class="btn btn-wa" href="https://wa.me/923399118855" target="_blank" rel="noopener">WhatsApp us</a><a class="btn btn-dark" href="mailto:info@4m-consultants.com">Email us</a></div>
+      </div>
+    </div>
+    <aside class="dside">
+      <div class="dcard-facts">
+        <span class="fk">At a glance</span>
+        <ul><li>Operators, technicians & supervisors</li><li>Shift, relief & project-based</li><li>Skill matrix handed over</li><li>Emergency line-down cover</li></ul>
+      </div>
+      <div class="dcard-facts contact-mini">
+        <span class="fk">Contact</span>
+        <a href="tel:+923399118855">+92 339 9118855</a>
+        <a href="mailto:info@4m-consultants.com">info@4m-consultants.com</a>
+        <span>Bahria Orchard, Lahore</span>
+      </div>
+    </aside>
+  </div>
+  <div class="wrap"><div class="otherwrap"><span class="fk" style="color:var(--machine)">Explore the other pillars</span><div class="others"><a class="op machine" href="#machine"><b>Machine</b><span>Equipment that runs when you need it.</span><em>Explore →</em></a><a class="op material" href="#material"><b>Material</b><span>The right input, in stock, at the right cost.</span><em>Explore →</em></a><a class="op method" href="#method"><b>Method</b><span>A better way of doing the work.</span><em>Explore →</em></a></div></div></div>
+</article>
+<article class="detail" id="machine">
+  <div class="dhero machine on-dark">
+    <div class="wrap">
+      <a class="crumb" href="#top">← Back to home</a>
+      <div class="dhero-tag">Service · 4M</div>
+      <h1>Machine</h1>
+      <p>Equipment that runs when you need it.</p>
+    </div>
+  </div>
+  <div class="wrap dbody">
+    <div class="dmain">
+      <section><h2>Overview</h2><p class="lede">Downtime and energy are where most plants quietly lose money. 4M helps you pick the right machines for new lines, bring older equipment up to current technology, and keep everything running with proper preventive maintenance instead of firefighting.</p></section>
+      <section><h2>What we deliver</h2><div class="dlist"><div class="dl"><div class="dl-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div><b>Machine selection</b><span>The right extrusion, injection or blow-molding line for your product, output and budget.</span></div></div><div class="dl"><div class="dl-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div><b>Upgrades to latest technology</b><span>Retrofit controls, drives and tooling so old machines perform like new.</span></div></div><div class="dl"><div class="dl-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div><b>Energy-saving retrofits</b><span>Cut power cost on motors, heaters, chillers, compressors and utilities.</span></div></div><div class="dl"><div class="dl-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div><b>Preventive maintenance & AMC</b><span>PM schedules, breakdown support and annual maintenance contracts.</span></div></div></div></section>
+      <section><h2>How we work</h2><div class="dsteps"><div class="dstep"><div class="dn">01</div><div><b>Audit</b><span>We review machine condition, output, energy use and breakdown history.</span></div></div><div class="dstep"><div class="dn">02</div><div><b>Plan</b><span>We rank fixes and upgrades by payback, not guesswork.</span></div></div><div class="dstep"><div class="dn">03</div><div><b>Implement</b><span>We carry out upgrades, retrofits and PM set-up with your team.</span></div></div><div class="dstep"><div class="dn">04</div><div><b>Maintain</b><span>We run or hand over a PM / AMC routine so results hold.</span></div></div></div></section>
+      <section><h2>Problems we solve</h2><ul class="solve"><li><span class="xi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>Machines that break down again and again</li><li><span class="xi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>High electricity bills from inefficient equipment</li><li><span class="xi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>Buying the wrong line for the product</li><li><span class="xi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>Maintenance done only after failure</li></ul></section>
+      <div class="dcta">
+        <div><b>Ready to fix the machine side of your plant?</b><span>Book a 4M plant assessment and we'll start where it hurts most.</span></div>
+        <div class="dcta-btns"><a class="btn btn-wa" href="https://wa.me/923399118855" target="_blank" rel="noopener">WhatsApp us</a><a class="btn btn-dark" href="mailto:info@4m-consultants.com">Email us</a></div>
+      </div>
+    </div>
+    <aside class="dside">
+      <div class="dcard-facts">
+        <span class="fk">At a glance</span>
+        <ul><li>PVC / PPR-C / HDPE extrusion</li><li>Injection & blow molding</li><li>Chillers, compressors, utilities</li><li>PM schedules & AMC</li></ul>
+      </div>
+      <div class="dcard-facts contact-mini">
+        <span class="fk">Contact</span>
+        <a href="tel:+923399118855">+92 339 9118855</a>
+        <a href="mailto:info@4m-consultants.com">info@4m-consultants.com</a>
+        <span>Bahria Orchard, Lahore</span>
+      </div>
+    </aside>
+  </div>
+  <div class="wrap"><div class="otherwrap"><span class="fk" style="color:var(--machine)">Explore the other pillars</span><div class="others"><a class="op man" href="#man"><b>Man</b><span>The right people, with the right skills.</span><em>Explore →</em></a><a class="op material" href="#material"><b>Material</b><span>The right input, in stock, at the right cost.</span><em>Explore →</em></a><a class="op method" href="#method"><b>Method</b><span>A better way of doing the work.</span><em>Explore →</em></a></div></div></div>
+</article>
+<article class="detail" id="material">
+  <div class="dhero material on-light">
+    <div class="wrap">
+      <a class="crumb" href="#top">← Back to home</a>
+      <div class="dhero-tag">Service · 4M</div>
+      <h1>Material</h1>
+      <p>The right input, in stock, at the right cost.</p>
+    </div>
+  </div>
+  <div class="wrap dbody">
+    <div class="dmain">
+      <section><h2>Overview</h2><p class="lede">Raw material and spares are the biggest recurring cost in a plastics plant — and the most common reason a line sits idle. 4M helps you buy better, keep critical items in stock, and plan material so you are never caught between stock-outs and over-buying.</p></section>
+      <section><h2>What we deliver</h2><div class="dlist"><div class="dl"><div class="dl-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div><b>Plastic raw materials</b><span>Competitive rates on resins, fillers, stabilisers, lubricants, processing aids and masterbatch.</span></div></div><div class="dl"><div class="dl-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div><b>Spares for Chinese & European machines</b><span>Sourcing of the right spare parts for your specific machines.</span></div></div><div class="dl"><div class="dl-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div><b>Consumables, delivered fast</b><span>The everyday items that keep a line running, without the wait.</span></div></div><div class="dl"><div class="dl-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div><b>Smart stock planning</b><span>Min/max levels for critical spares and materials so nothing stops the line.</span></div></div></div></section>
+      <section><h2>How we work</h2><div class="dsteps"><div class="dstep"><div class="dn">01</div><div><b>Review</b><span>We look at your material and spares spend, quality issues and stock-outs.</span></div></div><div class="dstep"><div class="dn">02</div><div><b>Source</b><span>We find reliable suppliers at competitive, verified rates.</span></div></div><div class="dstep"><div class="dn">03</div><div><b>Plan stock</b><span>We set reorder levels for critical items with you.</span></div></div><div class="dstep"><div class="dn">04</div><div><b>Supply</b><span>We keep the right material and spares flowing to your floor.</span></div></div></div></section>
+      <section><h2>Problems we solve</h2><ul class="solve"><li><span class="xi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>Line stopped for want of a cheap spare</li><li><span class="xi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>Paying too much for raw material</li><li><span class="xi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>Quality swings from inconsistent inputs</li><li><span class="xi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>Cash tied up in the wrong stock</li></ul></section>
+      <div class="dcta">
+        <div><b>Ready to fix the material side of your plant?</b><span>Book a 4M plant assessment and we'll start where it hurts most.</span></div>
+        <div class="dcta-btns"><a class="btn btn-wa" href="https://wa.me/923399118855" target="_blank" rel="noopener">WhatsApp us</a><a class="btn btn-dark" href="mailto:info@4m-consultants.com">Email us</a></div>
+      </div>
+    </div>
+    <aside class="dside">
+      <div class="dcard-facts">
+        <span class="fk">At a glance</span>
+        <ul><li>Resins, fillers, masterbatch</li><li>Spares: Chinese & European</li><li>Consumables on demand</li><li>Min/max stock model</li></ul>
+      </div>
+      <div class="dcard-facts contact-mini">
+        <span class="fk">Contact</span>
+        <a href="tel:+923399118855">+92 339 9118855</a>
+        <a href="mailto:info@4m-consultants.com">info@4m-consultants.com</a>
+        <span>Bahria Orchard, Lahore</span>
+      </div>
+    </aside>
+  </div>
+  <div class="wrap"><div class="otherwrap"><span class="fk" style="color:var(--machine)">Explore the other pillars</span><div class="others"><a class="op man" href="#man"><b>Man</b><span>The right people, with the right skills.</span><em>Explore →</em></a><a class="op machine" href="#machine"><b>Machine</b><span>Equipment that runs when you need it.</span><em>Explore →</em></a><a class="op method" href="#method"><b>Method</b><span>A better way of doing the work.</span><em>Explore →</em></a></div></div></div>
+</article>
+<article class="detail" id="method">
+  <div class="dhero method on-dark">
+    <div class="wrap">
+      <a class="crumb" href="#top">← Back to home</a>
+      <div class="dhero-tag">Service · 4M</div>
+      <h1>Method</h1>
+      <p>A better way of doing the work.</p>
+    </div>
+  </div>
+  <div class="wrap dbody">
+    <div class="dmain">
+      <section><h2>Overview</h2><p class="lede">When the method is right, good results repeat without heroics. 4M turns how your plant works into clear procedures, trains your people to follow them, and audits cost and waste so savings are real and lasting — not a one-time fix.</p></section>
+      <section><h2>What we deliver</h2><div class="dlist"><div class="dl"><div class="dl-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div><b>SOPs & work procedures</b><span>Written, practical procedures your team can actually follow and implement.</span></div></div><div class="dl"><div class="dl-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div><b>Production & maintenance practices</b><span>Proven floor practices that cut waste and downtime.</span></div></div><div class="dl"><div class="dl-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div><b>Hands-on training</b><span>Training for operators and staff on the real machines, not a classroom.</span></div></div><div class="dl"><div class="dl-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div><b>Cost-saving audits</b><span>A clear, ranked list of where cost and waste are leaking, with fixes.</span></div></div></div></section>
+      <section><h2>How we work</h2><div class="dsteps"><div class="dstep"><div class="dn">01</div><div><b>Observe</b><span>We watch how work is really done across all four Ms.</span></div></div><div class="dstep"><div class="dn">02</div><div><b>Document</b><span>We write SOPs and practices that fit your plant.</span></div></div><div class="dstep"><div class="dn">03</div><div><b>Train</b><span>We train your people hands-on until the method sticks.</span></div></div><div class="dstep"><div class="dn">04</div><div><b>Audit</b><span>We audit cost and waste and keep improvements measured.</span></div></div></div></section>
+      <section><h2>Problems we solve</h2><ul class="solve"><li><span class="xi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>Quality depends on who is on shift</li><li><span class="xi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>Know-how lives in people's heads, not on paper</li><li><span class="xi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>Waste and rework no one is tracking</li><li><span class="xi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>Savings that disappear after the consultant leaves</li></ul></section>
+      <div class="dcta">
+        <div><b>Ready to fix the method side of your plant?</b><span>Book a 4M plant assessment and we'll start where it hurts most.</span></div>
+        <div class="dcta-btns"><a class="btn btn-wa" href="https://wa.me/923399118855" target="_blank" rel="noopener">WhatsApp us</a><a class="btn btn-dark" href="mailto:info@4m-consultants.com">Email us</a></div>
+      </div>
+    </div>
+    <aside class="dside">
+      <div class="dcard-facts">
+        <span class="fk">At a glance</span>
+        <ul><li>SOPs & work procedures</li><li>Hands-on operator training</li><li>Cost & waste audits</li><li>Measured, lasting savings</li></ul>
+      </div>
+      <div class="dcard-facts contact-mini">
+        <span class="fk">Contact</span>
+        <a href="tel:+923399118855">+92 339 9118855</a>
+        <a href="mailto:info@4m-consultants.com">info@4m-consultants.com</a>
+        <span>Bahria Orchard, Lahore</span>
+      </div>
+    </aside>
+  </div>
+  <div class="wrap"><div class="otherwrap"><span class="fk" style="color:var(--machine)">Explore the other pillars</span><div class="others"><a class="op man" href="#man"><b>Man</b><span>The right people, with the right skills.</span><em>Explore →</em></a><a class="op machine" href="#machine"><b>Machine</b><span>Equipment that runs when you need it.</span><em>Explore →</em></a><a class="op material" href="#material"><b>Material</b><span>The right input, in stock, at the right cost.</span><em>Explore →</em></a></div></div></div>
+</article>
+<article class="detail" id="mrp">
+  <div class="dhero machine on-dark">
+    <div class="wrap">
+      <a class="crumb" href="#digital">← Back to digital factory</a>
+      <div class="dhero-tag">Digital factory · 4M</div>
+      <h1>MRP</h1>
+      <p>Material Resource Planning — Buy and make the right quantity, at the right time.</p>
+    </div>
+  </div>
+  <div class="wrap dbody">
+    <div class="dmain">
+      <section><h2>Overview</h2><p class="lede">MRP connects your sales orders and production plan to what you must buy and when. Instead of guessing resin, additives and spares, you order the right quantity at the right time — no stock-outs on the line, and no cash locked up in excess stock.</p></section>
+      <section><h2>What it does</h2><div class="dlist"><div class="dl"><div class="dl-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div><b>Demand from orders & plan</b><span>Turns your sales orders and production plan into clear material requirements.</span></div></div><div class="dl"><div class="dl-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div><b>BOM-driven purchasing</b><span>Bills of material decide exactly what to buy for every product.</span></div></div><div class="dl"><div class="dl-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div><b>Reorder & lead-time control</b><span>Reorder points and supplier lead times built in, so you order before you run short.</span></div></div><div class="dl"><div class="dl-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div><b>Shortage & excess alerts</b><span>Flags what is about to run short and what is sitting idle.</span></div></div></div></section>
+      <section><h2>How we roll it out</h2><div class="dsteps"><div class="dstep"><div class="dn">01</div><div><b>Map</b><span>BOMs, suppliers, lead times and current stock on hand.</span></div></div><div class="dstep"><div class="dn">02</div><div><b>Configure</b><span>Set reorder rules and the planning calendar.</span></div></div><div class="dstep"><div class="dn">03</div><div><b>Train</b><span>Your purchase and store teams run it live.</span></div></div><div class="dstep"><div class="dn">04</div><div><b>Review</b><span>Tune levels after the first planning cycles.</span></div></div></div></section>
+      <section><h2>Problems it solves</h2><ul class="solve"><li><span class="xi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>Lines stopped waiting on material</li><li><span class="xi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>Cash tied up in over-ordered stock</li><li><span class="xi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>Purchasing by guesswork, not by plan</li><li><span class="xi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>No link between sales, plan and buying</li></ul></section>
+      <div class="dcta">
+        <div><b>Want to see MRP on your own numbers?</b><span>Book a short demo and we'll walk your team through it.</span></div>
+        <div class="dcta-btns"><a class="btn btn-wa" href="#demo">Book a demo</a><a class="btn btn-dark" href="https://wa.me/923399118855" target="_blank" rel="noopener">WhatsApp us</a></div>
+      </div>
+    </div>
+    <aside class="dside">
+      <div class="dcard-facts"><span class="fk">At a glance</span><ul><li>BOM-driven planning</li><li>Reorder points & lead times</li><li>Shortage & excess alerts</li><li>Works with your store</li></ul></div>
+      <div class="dcard-facts contact-mini"><span class="fk">Contact</span><a href="tel:+923399118855">+92 339 9118855</a><a href="mailto:info@4m-consultants.com">info@4m-consultants.com</a><span>Bahria Orchard, Lahore</span></div>
+    </aside>
+  </div>
+  <div class="wrap"><div class="otherwrap"><span class="fk" style="color:var(--machine)">Explore the other systems</span><div class="others"><a class="op sys" href="#ppc"><b>PPC</b><span>Production Planning & Control</span><em>Open →</em></a><a class="op sys" href="#pms"><b>PMS</b><span>Project Management System</span><em>Open →</em></a><a class="op sys" href="#qms"><b>QMS</b><span>Quality Management System</span><em>Open →</em></a><a class="op sys" href="#cmms"><b>CMMS</b><span>Computerized Maintenance Management</span><em>Open →</em></a><a class="op sys" href="#wms"><b>WMS</b><span>Warehouse Management System</span><em>Open →</em></a></div></div></div>
+</article>
+<article class="detail" id="ppc">
+  <div class="dhero machine on-dark">
+    <div class="wrap">
+      <a class="crumb" href="#digital">← Back to digital factory</a>
+      <div class="dhero-tag">Digital factory · 4M</div>
+      <h1>PPC</h1>
+      <p>Production Planning & Control — Schedule every line, then track it against the plan.</p>
+    </div>
+  </div>
+  <div class="wrap dbody">
+    <div class="dmain">
+      <section><h2>Overview</h2><p class="lede">PPC decides what each line and machine makes, in what order, and tracks progress against the plan. You commit realistic delivery dates, see slippage early, and stop running the schedule from memory and sticky notes.</p></section>
+      <section><h2>What it does</h2><div class="dlist"><div class="dl"><div class="dl-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div><b>Line & machine scheduling</b><span>A clear schedule for every line and machine, not a daily scramble.</span></div></div><div class="dl"><div class="dl-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div><b>Order sequencing & priorities</b><span>Sequence jobs by priority, due date and changeover.</span></div></div><div class="dl"><div class="dl-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div><b>Plan-vs-actual tracking</b><span>Shop-floor updates show where you are against the plan.</span></div></div><div class="dl"><div class="dl-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div><b>Capacity & bottleneck view</b><span>See real capacity and where the line is choking.</span></div></div></div></section>
+      <section><h2>How we roll it out</h2><div class="dsteps"><div class="dstep"><div class="dn">01</div><div><b>Map</b><span>Routings, machines and real capacities.</span></div></div><div class="dstep"><div class="dn">02</div><div><b>Schedule</b><span>Build the production plan from live orders.</span></div></div><div class="dstep"><div class="dn">03</div><div><b>Run</b><span>The floor updates progress as jobs move.</span></div></div><div class="dstep"><div class="dn">04</div><div><b>Control</b><span>Watch plan vs actual and re-plan fast.</span></div></div></div></section>
+      <section><h2>Problems it solves</h2><ul class="solve"><li><span class="xi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>Missed delivery dates</li><li><span class="xi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>Machines idle while orders wait</li><li><span class="xi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>No real view of capacity</li><li><span class="xi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>Firefighting the schedule every day</li></ul></section>
+      <div class="dcta">
+        <div><b>Want to see PPC on your own numbers?</b><span>Book a short demo and we'll walk your team through it.</span></div>
+        <div class="dcta-btns"><a class="btn btn-wa" href="#demo">Book a demo</a><a class="btn btn-dark" href="https://wa.me/923399118855" target="_blank" rel="noopener">WhatsApp us</a></div>
+      </div>
+    </div>
+    <aside class="dside">
+      <div class="dcard-facts"><span class="fk">At a glance</span><ul><li>Line & machine schedule</li><li>Order sequencing</li><li>Plan-vs-actual tracking</li><li>Capacity & bottleneck view</li></ul></div>
+      <div class="dcard-facts contact-mini"><span class="fk">Contact</span><a href="tel:+923399118855">+92 339 9118855</a><a href="mailto:info@4m-consultants.com">info@4m-consultants.com</a><span>Bahria Orchard, Lahore</span></div>
+    </aside>
+  </div>
+  <div class="wrap"><div class="otherwrap"><span class="fk" style="color:var(--machine)">Explore the other systems</span><div class="others"><a class="op sys" href="#mrp"><b>MRP</b><span>Material Resource Planning</span><em>Open →</em></a><a class="op sys" href="#pms"><b>PMS</b><span>Project Management System</span><em>Open →</em></a><a class="op sys" href="#qms"><b>QMS</b><span>Quality Management System</span><em>Open →</em></a><a class="op sys" href="#cmms"><b>CMMS</b><span>Computerized Maintenance Management</span><em>Open →</em></a><a class="op sys" href="#wms"><b>WMS</b><span>Warehouse Management System</span><em>Open →</em></a></div></div></div>
+</article>
+<article class="detail" id="pms">
+  <div class="dhero machine on-dark">
+    <div class="wrap">
+      <a class="crumb" href="#digital">← Back to digital factory</a>
+      <div class="dhero-tag">Digital factory · 4M</div>
+      <h1>PMS</h1>
+      <p>Project Management System — Run new lines, installs and upgrades on time and on budget.</p>
+    </div>
+  </div>
+  <div class="wrap dbody">
+    <div class="dmain">
+      <section><h2>Overview</h2><p class="lede">PMS runs your non-routine work — new lines, installations, upgrades and expansions — with tasks, owners, timelines and budget in one place. Nothing slips because no one knew who owned it.</p></section>
+      <section><h2>What it does</h2><div class="dlist"><div class="dl"><div class="dl-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div><b>Tasks, owners & milestones</b><span>Every task has an owner and a due date.</span></div></div><div class="dl"><div class="dl-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div><b>Timeline / Gantt view</b><span>See the whole project and what is late at a glance.</span></div></div><div class="dl"><div class="dl-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div><b>Budget & cost tracking</b><span>Track committed and actual cost against budget.</span></div></div><div class="dl"><div class="dl-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div><b>Documents & approvals</b><span>Drawings, quotes and sign-offs kept in one trail.</span></div></div></div></section>
+      <section><h2>How we roll it out</h2><div class="dsteps"><div class="dstep"><div class="dn">01</div><div><b>Scope</b><span>Define the project, deliverables and budget.</span></div></div><div class="dstep"><div class="dn">02</div><div><b>Plan</b><span>Break it into tasks, owners and dates.</span></div></div><div class="dstep"><div class="dn">03</div><div><b>Track</b><span>Update progress and cost as work happens.</span></div></div><div class="dstep"><div class="dn">04</div><div><b>Close</b><span>Hand over with a full record for next time.</span></div></div></div></section>
+      <section><h2>Problems it solves</h2><ul class="solve"><li><span class="xi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>Projects slip with no clear owner</li><li><span class="xi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>Cost overruns caught too late</li><li><span class="xi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>Status lives only in people's heads</li><li><span class="xi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>No record left for the next project</li></ul></section>
+      <div class="dcta">
+        <div><b>Want to see PMS on your own numbers?</b><span>Book a short demo and we'll walk your team through it.</span></div>
+        <div class="dcta-btns"><a class="btn btn-wa" href="#demo">Book a demo</a><a class="btn btn-dark" href="https://wa.me/923399118855" target="_blank" rel="noopener">WhatsApp us</a></div>
+      </div>
+    </div>
+    <aside class="dside">
+      <div class="dcard-facts"><span class="fk">At a glance</span><ul><li>Tasks & milestones</li><li>Gantt timeline</li><li>Budget tracking</li><li>Document & approval trail</li></ul></div>
+      <div class="dcard-facts contact-mini"><span class="fk">Contact</span><a href="tel:+923399118855">+92 339 9118855</a><a href="mailto:info@4m-consultants.com">info@4m-consultants.com</a><span>Bahria Orchard, Lahore</span></div>
+    </aside>
+  </div>
+  <div class="wrap"><div class="otherwrap"><span class="fk" style="color:var(--machine)">Explore the other systems</span><div class="others"><a class="op sys" href="#mrp"><b>MRP</b><span>Material Resource Planning</span><em>Open →</em></a><a class="op sys" href="#ppc"><b>PPC</b><span>Production Planning & Control</span><em>Open →</em></a><a class="op sys" href="#qms"><b>QMS</b><span>Quality Management System</span><em>Open →</em></a><a class="op sys" href="#cmms"><b>CMMS</b><span>Computerized Maintenance Management</span><em>Open →</em></a><a class="op sys" href="#wms"><b>WMS</b><span>Warehouse Management System</span><em>Open →</em></a></div></div></div>
+</article>
+<article class="detail" id="qms">
+  <div class="dhero machine on-dark">
+    <div class="wrap">
+      <a class="crumb" href="#digital">← Back to digital factory</a>
+      <div class="dhero-tag">Digital factory · 4M</div>
+      <h1>QMS</h1>
+      <p>Quality Management System — Catch problems at the source, not at dispatch.</p>
+    </div>
+  </div>
+  <div class="wrap dbody">
+    <div class="dmain">
+      <section><h2>Overview</h2><p class="lede">QMS puts your quality checks, rejects and corrective actions on record, so defects are caught on the line and the same problem does not keep coming back. Every batch is traceable when a customer asks.</p></section>
+      <section><h2>What it does</h2><div class="dlist"><div class="dl"><div class="dl-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div><b>In-process & final inspection</b><span>Checks at the right points, recorded as they happen.</span></div></div><div class="dl"><div class="dl-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div><b>Reject & defect logging</b><span>Every reject logged with cause, not lost in a register.</span></div></div><div class="dl"><div class="dl-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div><b>Corrective & preventive actions</b><span>A CAPA workflow so a fix actually sticks.</span></div></div><div class="dl"><div class="dl-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div><b>Traceability by batch</b><span>Trace any batch back through material and process.</span></div></div></div></section>
+      <section><h2>How we roll it out</h2><div class="dsteps"><div class="dstep"><div class="dn">01</div><div><b>Define</b><span>Specs, tolerances and check points.</span></div></div><div class="dstep"><div class="dn">02</div><div><b>Digitise</b><span>Inspection forms and reject logs on the system.</span></div></div><div class="dstep"><div class="dn">03</div><div><b>Act</b><span>Raise and close CAPA on repeat defects.</span></div></div><div class="dstep"><div class="dn">04</div><div><b>Audit</b><span>Trend the data and review in meetings.</span></div></div></div></section>
+      <section><h2>Problems it solves</h2><ul class="solve"><li><span class="xi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>Rejects found at dispatch, not on the line</li><li><span class="xi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>No record of what went wrong</li><li><span class="xi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>The same defect keeps returning</li><li><span class="xi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>Customer complaints with no trail</li></ul></section>
+      <div class="dcta">
+        <div><b>Want to see QMS on your own numbers?</b><span>Book a short demo and we'll walk your team through it.</span></div>
+        <div class="dcta-btns"><a class="btn btn-wa" href="#demo">Book a demo</a><a class="btn btn-dark" href="https://wa.me/923399118855" target="_blank" rel="noopener">WhatsApp us</a></div>
+      </div>
+    </div>
+    <aside class="dside">
+      <div class="dcard-facts"><span class="fk">At a glance</span><ul><li>Inspection checks</li><li>Reject & defect logs</li><li>CAPA workflow</li><li>Batch traceability</li></ul></div>
+      <div class="dcard-facts contact-mini"><span class="fk">Contact</span><a href="tel:+923399118855">+92 339 9118855</a><a href="mailto:info@4m-consultants.com">info@4m-consultants.com</a><span>Bahria Orchard, Lahore</span></div>
+    </aside>
+  </div>
+  <div class="wrap"><div class="otherwrap"><span class="fk" style="color:var(--machine)">Explore the other systems</span><div class="others"><a class="op sys" href="#mrp"><b>MRP</b><span>Material Resource Planning</span><em>Open →</em></a><a class="op sys" href="#ppc"><b>PPC</b><span>Production Planning & Control</span><em>Open →</em></a><a class="op sys" href="#pms"><b>PMS</b><span>Project Management System</span><em>Open →</em></a><a class="op sys" href="#cmms"><b>CMMS</b><span>Computerized Maintenance Management</span><em>Open →</em></a><a class="op sys" href="#wms"><b>WMS</b><span>Warehouse Management System</span><em>Open →</em></a></div></div></div>
+</article>
+<article class="detail" id="cmms">
+  <div class="dhero machine on-dark">
+    <div class="wrap">
+      <a class="crumb" href="#digital">← Back to digital factory</a>
+      <div class="dhero-tag">Digital factory · 4M</div>
+      <h1>CMMS</h1>
+      <p>Computerized Maintenance Management — Turn maintenance from firefighting into a schedule.</p>
+    </div>
+  </div>
+  <div class="wrap dbody">
+    <div class="dmain">
+      <section><h2>Overview</h2><p class="lede">CMMS moves maintenance from reacting to breakdowns to a planned routine — PM schedules, work orders, spare usage and full machine history on one system. You fix things before they stop the line, and you know what failed and why.</p></section>
+      <section><h2>What it does</h2><div class="dlist"><div class="dl"><div class="dl-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div><b>Preventive maintenance schedules</b><span>Auto-generated PM jobs so nothing is forgotten.</span></div></div><div class="dl"><div class="dl-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div><b>Work orders & breakdown logs</b><span>Every job raised, assigned and closed with notes.</span></div></div><div class="dl"><div class="dl-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div><b>Spare-part usage & stock link</b><span>See which spares a machine eats, linked to store stock.</span></div></div><div class="dl"><div class="dl-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div><b>Equipment history & downtime</b><span>A full history and downtime record per machine.</span></div></div></div></section>
+      <section><h2>How we roll it out</h2><div class="dsteps"><div class="dstep"><div class="dn">01</div><div><b>Register</b><span>Assets, PM plans and spare lists.</span></div></div><div class="dstep"><div class="dn">02</div><div><b>Schedule</b><span>The system raises PM work orders automatically.</span></div></div><div class="dstep"><div class="dn">03</div><div><b>Execute</b><span>The team closes jobs with time and spares used.</span></div></div><div class="dstep"><div class="dn">04</div><div><b>Analyse</b><span>Downtime, cost and recurring faults.</span></div></div></div></section>
+      <section><h2>Problems it solves</h2><ul class="solve"><li><span class="xi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>Maintenance done only after breakdown</li><li><span class="xi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>No history of what failed and when</li><li><span class="xi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>Spares used with no record</li><li><span class="xi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>Downtime no one measures</li></ul></section>
+      <div class="dcta">
+        <div><b>Want to see CMMS on your own numbers?</b><span>Book a short demo and we'll walk your team through it.</span></div>
+        <div class="dcta-btns"><a class="btn btn-wa" href="#demo">Book a demo</a><a class="btn btn-dark" href="https://wa.me/923399118855" target="_blank" rel="noopener">WhatsApp us</a></div>
+      </div>
+    </div>
+    <aside class="dside">
+      <div class="dcard-facts"><span class="fk">At a glance</span><ul><li>PM schedules</li><li>Work orders</li><li>Spare-usage link</li><li>Downtime & history</li></ul></div>
+      <div class="dcard-facts contact-mini"><span class="fk">Contact</span><a href="tel:+923399118855">+92 339 9118855</a><a href="mailto:info@4m-consultants.com">info@4m-consultants.com</a><span>Bahria Orchard, Lahore</span></div>
+    </aside>
+  </div>
+  <div class="wrap"><div class="otherwrap"><span class="fk" style="color:var(--machine)">Explore the other systems</span><div class="others"><a class="op sys" href="#mrp"><b>MRP</b><span>Material Resource Planning</span><em>Open →</em></a><a class="op sys" href="#ppc"><b>PPC</b><span>Production Planning & Control</span><em>Open →</em></a><a class="op sys" href="#pms"><b>PMS</b><span>Project Management System</span><em>Open →</em></a><a class="op sys" href="#qms"><b>QMS</b><span>Quality Management System</span><em>Open →</em></a><a class="op sys" href="#wms"><b>WMS</b><span>Warehouse Management System</span><em>Open →</em></a></div></div></div>
+</article>
+<article class="detail" id="wms">
+  <div class="dhero machine on-dark">
+    <div class="wrap">
+      <a class="crumb" href="#digital">← Back to digital factory</a>
+      <div class="dhero-tag">Digital factory · 4M</div>
+      <h1>WMS</h1>
+      <p>Warehouse Management System — Stock on the system that matches the floor.</p>
+    </div>
+  </div>
+  <div class="wrap dbody">
+    <div class="dmain">
+      <section><h2>Overview</h2><p class="lede">WMS controls everything in your stores — raw material, spares and finished goods — with locations, receipts, issues and live stock you can trust. The system balance finally matches what is actually on the rack.</p></section>
+      <section><h2>What it does</h2><div class="dlist"><div class="dl"><div class="dl-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div><b>Bin & location control</b><span>Every item has a location, so nothing goes missing.</span></div></div><div class="dl"><div class="dl-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div><b>Receipts & issues</b><span>GRN on receipt and controlled issue against demand.</span></div></div><div class="dl"><div class="dl-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div><b>Live stock & valuation</b><span>Real-time quantity and value, not a month-old register.</span></div></div><div class="dl"><div class="dl-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div><b>Batch & expiry tracking</b><span>FIFO and batch control for materials that age.</span></div></div></div></section>
+      <section><h2>How we roll it out</h2><div class="dsteps"><div class="dstep"><div class="dn">01</div><div><b>Map</b><span>Locations, bins and item master.</span></div></div><div class="dstep"><div class="dn">02</div><div><b>Load</b><span>Opening stock and valuations.</span></div></div><div class="dstep"><div class="dn">03</div><div><b>Operate</b><span>Receipts and issues as they happen.</span></div></div><div class="dstep"><div class="dn">04</div><div><b>Reconcile</b><span>Cycle counts keep accuracy high.</span></div></div></div></section>
+      <section><h2>Problems it solves</h2><ul class="solve"><li><span class="xi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>Stock on system never matches the floor</li><li><span class="xi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>Items lost somewhere in the store</li><li><span class="xi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>No FIFO on ageing material</li><li><span class="xi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>Manual registers full of errors</li></ul></section>
+      <div class="dcta">
+        <div><b>Want to see WMS on your own numbers?</b><span>Book a short demo and we'll walk your team through it.</span></div>
+        <div class="dcta-btns"><a class="btn btn-wa" href="#demo">Book a demo</a><a class="btn btn-dark" href="https://wa.me/923399118855" target="_blank" rel="noopener">WhatsApp us</a></div>
+      </div>
+    </div>
+    <aside class="dside">
+      <div class="dcard-facts"><span class="fk">At a glance</span><ul><li>Bin / location control</li><li>GRN & issues</li><li>Live stock & value</li><li>Batch & FIFO</li></ul></div>
+      <div class="dcard-facts contact-mini"><span class="fk">Contact</span><a href="tel:+923399118855">+92 339 9118855</a><a href="mailto:info@4m-consultants.com">info@4m-consultants.com</a><span>Bahria Orchard, Lahore</span></div>
+    </aside>
+  </div>
+  <div class="wrap"><div class="otherwrap"><span class="fk" style="color:var(--machine)">Explore the other systems</span><div class="others"><a class="op sys" href="#mrp"><b>MRP</b><span>Material Resource Planning</span><em>Open →</em></a><a class="op sys" href="#ppc"><b>PPC</b><span>Production Planning & Control</span><em>Open →</em></a><a class="op sys" href="#pms"><b>PMS</b><span>Project Management System</span><em>Open →</em></a><a class="op sys" href="#qms"><b>QMS</b><span>Quality Management System</span><em>Open →</em></a><a class="op sys" href="#cmms"><b>CMMS</b><span>Computerized Maintenance Management</span><em>Open →</em></a></div></div></div>
+</article>
+<article class="detail" id="demo">
+  <div class="dhero method on-dark">
+    <div class="wrap">
+      <a class="crumb" href="#digital">← Back to digital factory</a>
+      <div class="dhero-tag">Digital factory · 4M</div>
+      <h1>Book a demo</h1>
+      <p>See any 4M system on your own plant's numbers — a short, no-obligation walkthrough with your team.</p>
+    </div>
+  </div>
+  <div class="wrap dbody" style="grid-template-columns:1fr">
+    <div class="formgrid">
+      <div>
+        <h2 style="font-family:var(--head);font-size:24px;margin:0 0 20px">What to expect</h2>
+        <div class="whatexpect"><div class="we"><div class="we-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div><b>30–45 minutes</b><span>Online, or at your plant — whatever is easier for your team.</span></div></div><div class="we"><div class="we-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg></div><div><b>Your data, your questions</b><span>We use a real example from your own floor, not a generic demo.</span></div></div><div class="we"><div class="we-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div><div><b>No obligation</b><span>A clear picture first. Costing only if you want to go ahead.</span></div></div><div class="we"><div class="we-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div><b>The right people</b><span>We suggest who from your side should be in the room.</span></div></div></div>
+        <div class="dcard-facts" style="margin-top:26px"><span class="fk">Prefer to talk first?</span>
+          <div class="contact-mini" style="margin-top:10px">
+            <a href="https://wa.me/923399118855" target="_blank" rel="noopener">WhatsApp: +92 339 9118855</a>
+            <a href="mailto:info@4m-consultants.com">info@4m-consultants.com</a>
+            <span>Office No. 4, Plaza C-10, Bahria Orchard, Lahore</span>
+          </div>
+        </div>
+      </div>
+      <form class="dform" id="demoForm">
+        <div class="fld"><label for="df-name">Your name</label><input id="df-name" name="name" type="text" placeholder="e.g. Ahmed Khan" required></div>
+        <div class="frow">
+          <div class="fld"><label for="df-company">Company / plant</label><input id="df-company" name="company" type="text" placeholder="Company name"></div>
+          <div class="fld"><label for="df-phone">Phone / WhatsApp</label><input id="df-phone" name="phone" type="tel" placeholder="03xx xxxxxxx"></div>
+        </div>
+        <div class="fld"><label for="df-system">Which system?</label><select id="df-system" name="system"><option>Not sure yet</option><option>MRP — Material Resource Planning</option><option>PPC — Production Planning & Control</option><option>PMS — Project Management System</option><option>QMS — Quality Management System</option><option>CMMS — Maintenance Management</option><option>WMS — Warehouse Management</option><option>A plant assessment (all four Ms)</option></select></div>
+        <div class="fld"><label for="df-message">Anything we should know? (optional)</label><textarea id="df-message" name="message" placeholder="Your main problem on the floor, machines, product…"></textarea></div>
+        <button class="btn btn-wa" type="submit">Send request on WhatsApp</button>
+        <p class="formnote">Opens WhatsApp with your details filled in — or email <a href="mailto:info@4m-consultants.com?subject=4M%20demo%20request">info@4m-consultants.com</a></p>
+      </form>
+    </div>
+  </div>
+</article>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <a class="brand" href="#top" style="color:#fff"><span class="logo"><span></span><span></span><span></span><span></span></span><span><b>4M</b><small>CONSULTANTS</small></span></a>
+      <p style="max-width:300px;margin-top:14px;font-size:14px">Man · Machine · Material · Method. Industrial consulting for plastics &amp; manufacturing plants.</p>
+    </div>
+    <div class="foot-links">
+      <a href="#services">Services</a>
+      <a href="#approach">Approach</a>
+      <a href="#digital">Digital Factory</a>
+      <a href="#contact">Contact</a>
+      <a href="https://wa.me/923399118855" target="_blank" rel="noopener">WhatsApp</a>
+      <a href="https://www.instagram.com/4m.consultants/" target="_blank" rel="noopener">Instagram</a>
+    </div>
+  </div>
+  <div class="stripe"><span></span><span></span><span></span><span></span></div>
+  <div class="wrap copy">
+    <span>© <span id="yr"></span> 4M Consultants · Bahria Orchard, Lahore</span>
+    <span>info@4m-consultants.com · +92 339 9118855</span>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  var burger=document.getElementById('burger'), nav=document.getElementById('nav');
+  burger.addEventListener('click',function(){nav.classList.toggle('open');});
+  nav.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});
+</script>
+</body>
+</html>
