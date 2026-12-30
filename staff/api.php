@@ -1,10 +1,11 @@
 <?php
-// 4M Business Manager — JSON API (PHP + MySQL)
+// 4M Business Manager — JSON API (PHP + SQLite)
 require __DIR__.'/lib.php';
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 
-if(!cfg()){ echo json_encode(['ok'=>false,'error'=>'not_installed']); exit; }
+try{ ensure_init(); }
+catch(Exception $e){ http_response_code(500); echo json_encode(['ok'=>false,'error'=>'db_init_failed']); exit; }
 
 session_name('fourm_bm');
 $secure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
@@ -18,7 +19,7 @@ $COLLS = ['users','items','quotations','visits','finance','stockmoves','activity
 
 function recById($coll,$id){ $st=pdo_db()->prepare("SELECT data FROM records WHERE coll=? AND rid=?"); $st->execute([$coll,$id]); $r=$st->fetch(); return $r ? json_decode($r['data'],true) : null; }
 function collAll($coll){ $st=pdo_db()->prepare("SELECT data FROM records WHERE coll=? ORDER BY updated_at ASC"); $st->execute([$coll]); $out=[]; foreach($st as $row){ $out[]=json_decode($row['data'],true); } return $out; }
-function putRec($coll,$rec){ $st=pdo_db()->prepare("INSERT INTO records(coll,rid,data) VALUES(?,?,?) ON DUPLICATE KEY UPDATE data=VALUES(data), updated_at=CURRENT_TIMESTAMP"); $st->execute([$coll,$rec['id'],json_encode($rec)]); }
+function putRec($coll,$rec){ $st=pdo_db()->prepare("INSERT INTO records(coll,rid,data,updated_at) VALUES(?,?,?,datetime('now')) ON CONFLICT(coll,rid) DO UPDATE SET data=excluded.data, updated_at=datetime('now')"); $st->execute([$coll,$rec['id'],json_encode($rec)]); }
 function delRec($coll,$id){ $st=pdo_db()->prepare("DELETE FROM records WHERE coll=? AND rid=?"); $st->execute([$coll,$id]); }
 function currentUser(){ if(empty($_SESSION['uid'])) return null; return recById('users',$_SESSION['uid']); }
 function pub($u){ if(!$u) return $u; unset($u['pass_hash']); unset($u['password']); return $u; }
@@ -26,8 +27,8 @@ function canColl($u,$coll){
   if(!$u) return false;
   if($u['role']==='master') return true;
   $perms = isset($u['perms']) ? $u['perms'] : [];
-  if($coll==='activity') return true;        // audit append allowed for any login
-  if($coll==='users') return false;          // only master manages users
+  if($coll==='activity') return true;
+  if($coll==='users') return false;
   if($coll==='items') return in_array('items',$perms) || in_array('stock',$perms);
   if($coll==='stockmoves') return in_array('stock',$perms);
   return in_array($coll,$perms);
@@ -35,10 +36,10 @@ function canColl($u,$coll){
 function nextCounter(){
   $pdo=pdo_db(); $pdo->beginTransaction();
   try{
-    $st=$pdo->prepare("SELECT data FROM records WHERE coll='meta' AND rid='app' FOR UPDATE"); $st->execute(); $r=$st->fetch();
+    $st=$pdo->prepare("SELECT data FROM records WHERE coll='meta' AND rid='app'"); $st->execute(); $r=$st->fetch();
     $c = $r ? json_decode($r['data'],true) : ['id'=>'app','counter'=>1002];
     $c['counter'] = (isset($c['counter']) ? $c['counter'] : 1002) + 1;
-    $pdo->prepare("INSERT INTO records(coll,rid,data) VALUES('meta','app',?) ON DUPLICATE KEY UPDATE data=VALUES(data)")->execute([json_encode($c)]);
+    $pdo->prepare("INSERT INTO records(coll,rid,data,updated_at) VALUES('meta','app',?,datetime('now')) ON CONFLICT(coll,rid) DO UPDATE SET data=excluded.data")->execute([json_encode($c)]);
     $pdo->commit(); return $c['counter'];
   }catch(Exception $e){ $pdo->rollBack(); throw $e; }
 }
