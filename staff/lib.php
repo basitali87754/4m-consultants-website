@@ -47,10 +47,15 @@ function seed_data($pdo){
   ];
   foreach($quotes as $r){ $ins->execute(['quotations',$r['id'],json_encode($r)]); }
   $visits = [
-    ['id'=>'v1','client'=>'Al-Noor Plastics','contact'=>'Mr. Imran','date'=>'2026-12-20','purpose'=>'Material cost audit','outcome'=>'Interested in filler + masterbatch supply','nextAction'=>'Send quotation','by'=>'Sales Executive'],
-    ['id'=>'v2','client'=>'Sharif Pipe Industries','contact'=>'Mr. Tariq','date'=>'2026-12-26','purpose'=>'Machine breakdown survey','outcome'=>'Needs AMC for 3 extruders','nextAction'=>'Quote AMC','by'=>'Sales Executive'],
+    ['id'=>'v1','client'=>'Al-Noor Plastics','contact'=>'Mr. Imran','phone'=>'0300-1234567','date'=>'2026-12-20','purpose'=>'Material cost audit','coordination'=>'Reviewed current filler usage and costs with the plant head.','outcome'=>'Interested in filler + masterbatch supply','nextStep'=>'Send quotation for filler + masterbatch','nextFollowup'=>'2027-01-05','scope'=>'Calcium carbonate filler, white masterbatch','by'=>'Sales Executive','byId'=>'u2'],
+    ['id'=>'v2','client'=>'Sharif Pipe Industries','contact'=>'Mr. Tariq','phone'=>'0321-7654321','date'=>'2026-12-26','purpose'=>'Machine breakdown survey','coordination'=>'Inspected 3 extruders with the maintenance team.','outcome'=>'Needs AMC for 3 extruders','nextStep'=>'Quote AMC package','nextFollowup'=>'2027-01-03','scope'=>'Preventive maintenance AMC for 3 extruders','by'=>'Sales Executive','byId'=>'u2'],
   ];
   foreach($visits as $r){ $ins->execute(['visits',$r['id'],json_encode($r)]); }
+  $customers = [
+    ['id'=>'c1','company'=>'Al-Noor Plastics','contact'=>'Mr. Imran','phone'=>'0300-1234567','email'=>'','address'=>'Industrial Area, Lahore','scope'=>'Filler & masterbatch supply','notes'=>'Price-sensitive; wants monthly supply.','by'=>'Sales Executive','byId'=>'u2'],
+    ['id'=>'c2','company'=>'Sharif Pipe Industries','contact'=>'Mr. Tariq','phone'=>'0321-7654321','email'=>'','address'=>'Sheikhupura Road, Lahore','scope'=>'AMC & spare parts','notes'=>'Needs reliable maintenance partner.','by'=>'Sales Executive','byId'=>'u2'],
+  ];
+  foreach($customers as $r){ $ins->execute(['customers',$r['id'],json_encode($r)]); }
   $fin = [
     ['id'=>'f1','type'=>'income','category'=>'Consulting','amount'=>120000,'date'=>'2026-12-15','note'=>'Plant assessment — Al-Noor','by'=>'Accounts Officer'],
     ['id'=>'f2','type'=>'expense','category'=>'Travel','amount'=>9500,'date'=>'2026-12-18','note'=>'Site visits fuel','by'=>'Accounts Officer'],
@@ -69,4 +74,20 @@ function seed_data($pdo){
   ];
   foreach($act as $r){ $ins->execute(['activity',$r['id'],json_encode($r)]); }
   $ins->execute(['meta','app',json_encode(['id'=>'app','counter'=>1002])]);
+  $settings = [
+    'id'=>'settings',
+    'company'=>[
+      'name'=>'4M Consultants',
+      'tagline'=>'Man · Machine · Material · Method',
+      'phone'=>'+92 346 5836960',
+      'email'=>'info@4m-consultants.com',
+      'web'=>'4m-consultants.com',
+      'address'=>'Islamabad, Pakistan'
+    ],
+    'terms'=>"1. Prices are in PKR and valid for 15 days from the date of this quotation.\n2. Delivery as per agreed lead time after a confirmed purchase order.\n3. Payment terms as agreed; advance may apply for custom items.\n4. Taxes extra as applicable unless stated otherwise.\n5. Goods are returnable only for genuine manufacturing defects.\n6. Warranty as per manufacturer terms where applicable.",
+    'notes'=>'Thank you for the opportunity. We look forward to serving you.',
+    'letterTopMm'=>50,
+    'letterBottomMm'=>28
+  ];
+  $ins->execute(['meta','settings',json_encode($settings)]);
 }

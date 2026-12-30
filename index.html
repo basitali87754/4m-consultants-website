@@ -237,6 +237,7 @@ a.dcard:hover .go{opacity:1;transform:translateX(0)}
       <a href="#services">Services</a>
       <a href="#approach">Approach</a>
       <a href="#digital">Digital Factory</a>
+      <a href="#products">Products</a>
       <a href="#contact">Contact</a>
       <a href="#demo">Book a demo</a>
       <a class="btn btn-ghost" href="https://4m-consultants.com/staff/" target="_blank" rel="noopener">Staff login</a>
@@ -391,6 +392,34 @@ a.dcard:hover .go{opacity:1;transform:translateX(0)}
     </div>
   </section>
   </div><!--/home-->
+<style>
+.prodgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:22px;margin-top:8px}
+.prod{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;transition:.15s;display:flex;flex-direction:column}
+.prod:hover{box-shadow:0 16px 34px -20px rgba(0,0,0,.45);transform:translateY(-2px)}
+.prod .pimg{height:180px;background:var(--mist);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.prod .pimg img{width:100%;height:100%;object-fit:cover}
+.prod .pimg.ph{color:var(--soft);font-weight:800;font-size:22px;letter-spacing:1px}
+.prod .pb{padding:15px 18px 18px;flex:1;display:flex;flex-direction:column}
+.prod .pcat{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--machine)}
+.prod .pn{font-size:17px;font-weight:800;margin:4px 0 6px;letter-spacing:-.01em}
+.prod .pd{font-size:13px;color:var(--muted);line-height:1.5}
+.prodcat-h{font-size:13px;font-weight:800;color:var(--machine);margin:28px 0 2px;text-transform:uppercase;letter-spacing:.6px;border-left:3px solid var(--machine);padding-left:10px}
+.prodempty{color:var(--muted);padding:40px 0}
+</style>
+<article class="detail" id="products" hidden>
+  <div class="dhero on-dark" style="background:var(--ink)">
+    <div class="wrap">
+      <a class="crumb" href="#top">← Back to home</a>
+      <div class="dhero-tag">Products · 4M</div>
+      <h1>Our products</h1>
+      <p>Materials, spare parts and services we supply to plastic manufacturing plants.</p>
+    </div>
+  </div>
+  <div class="wrap" style="padding:36px 0 50px">
+    <div id="catgrid"><div class="prodempty">Loading products…</div></div>
+    <div style="margin-top:34px"><a class="btn btn-wa" href="https://wa.me/923399118855" target="_blank" rel="noopener">Enquire on WhatsApp</a></div>
+  </div>
+</article>
 <article class="detail" id="man" hidden>
   <div class="dhero man on-dark">
     <div class="wrap">
@@ -761,7 +790,7 @@ a.dcard:hover .go{opacity:1;transform:translateX(0)}
   nav.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});
 
   // ---- simple hash router for detail pages ----
-  var ROUTES = ['man','machine','material','method','mrp','ppc','pms','qms','cmms','wms','demo'];
+  var ROUTES = ['man','machine','material','method','mrp','ppc','pms','qms','cmms','wms','demo','products'];
   var home = document.getElementById('home');
   var details = ROUTES.map(function(id){return document.getElementById(id);});
   function route(){
@@ -771,6 +800,7 @@ a.dcard:hover .go{opacity:1;transform:translateX(0)}
     if(isDetail){
       home.style.display='none';
       var el=document.getElementById(h); if(el) el.hidden=false;
+      if(h==='products') renderCatalog();
       document.body.classList.add('detail-open');
     } else {
       home.style.display='';
@@ -781,6 +811,29 @@ a.dcard:hover .go{opacity:1;transform:translateX(0)}
     if(nav) nav.classList.remove('open');
   }
   window.addEventListener('hashchange', route);
+
+  // ---- live product catalog (from the Business Manager) ----
+  var catLoaded=false;
+  function escp(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function renderCatalog(){
+    if(catLoaded) return; catLoaded=true;
+    var box=document.getElementById('catgrid'); if(!box) return;
+    fetch('/staff/api.php?action=catalog').then(function(r){return r.json();}).then(function(res){
+      if(!res||!res.ok||!res.items||!res.items.length){ box.innerHTML='<div class="prodempty">Catalog coming soon.</div>'; return; }
+      var cats={}; res.items.forEach(function(i){ var c=i.category||'General'; (cats[c]=cats[c]||[]).push(i); });
+      var html='';
+      Object.keys(cats).sort().forEach(function(cat){
+        html+='<div class="prodcat-h">'+escp(cat)+'</div><div class="prodgrid">';
+        cats[cat].forEach(function(i){
+          var img=i.image?('<div class="pimg"><img src="/staff/'+escp(i.image)+'" alt="'+escp(i.name)+'" loading="lazy"></div>'):'<div class="pimg ph">4M</div>';
+          html+='<div class="prod">'+img+'<div class="pb"><div class="pcat">'+escp(i.category||'')+'</div><div class="pn">'+escp(i.name)+'</div>'+(i.description?'<div class="pd">'+escp(i.description)+'</div>':'')+'</div></div>';
+        });
+        html+='</div>';
+      });
+      box.innerHTML=html;
+    }).catch(function(){ box.innerHTML='<div class="prodempty">Could not load products right now.</div>'; catLoaded=false; });
+  }
+
   route();
 
   // ---- book a demo form -> compose a WhatsApp message ----
