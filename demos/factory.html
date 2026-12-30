@@ -1,97 +1,227 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>4M Digital Factory — Demo</title><link rel="stylesheet" href="kit.css"></head>
+<title>4M Digital Factory</title><link rel="stylesheet" href="kit.css"></head>
 <body></body>
 <script src="kit.js"></script>
 <script>
 var CAT=[
-  {code:'cmms',name:'Maintenance',full:'Computerized Maintenance Management',price:'Rs 25,000',color:'#0E7C7B',blurb:'Work orders, assets, preventive maintenance schedules and spare parts for every machine and utility.'},
-  {code:'wms', name:'Warehouse',  full:'Warehouse Management System',price:'Rs 20,000',color:'#E4572E',blurb:'Inventory, receipts and issues, stock value and store locations for raw material, spares and finished goods.'},
-  {code:'qms', name:'Quality',    full:'Quality Management System',price:'Rs 22,000',color:'#F2A541',blurb:'Batch inspections, non-conformances and corrective actions to keep product within spec.'},
-  {code:'mrp', name:'Material Planning',full:'Material Resource Planning',price:'Rs 28,000',color:'#12262B',blurb:'Explode demand through the BOM, net off stock and get a ready purchase plan.'},
-  {code:'ppc', name:'Production',  full:'Production Planning & Control',price:'Rs 30,000',color:'#0E7C7B',blurb:'Plan production orders, schedule machines and track output against the plan.'},
-  {code:'pms', name:'Projects',   full:'Project Management System',price:'Rs 18,000',color:'#E4572E',blurb:'Run plant projects — installs, upgrades, assessments — with tasks and milestones.'}
+  {code:'cmms',name:'Maintenance',full:'Computerized Maintenance Management',price:'Rs 25,000',color:'#0E7C7B',blurb:'Work orders, assets, preventive maintenance and spares.'},
+  {code:'wms', name:'Warehouse',  full:'Warehouse Management System',price:'Rs 20,000',color:'#E4572E',blurb:'Inventory, stock movements, store locations and stock value.'},
+  {code:'qms', name:'Quality',    full:'Quality Management System',price:'Rs 22,000',color:'#F2A541',blurb:'Batch inspections, non-conformances and corrective actions.'},
+  {code:'mrp', name:'Material Planning',full:'Material Resource Planning',price:'Rs 28,000',color:'#12262B',blurb:'Explode demand through the BOM and plan purchases.'},
+  {code:'ppc', name:'Production',  full:'Production Planning & Control',price:'Rs 30,000',color:'#0E7C7B',blurb:'Plan production orders, schedule machines, track output.'},
+  {code:'pms', name:'Projects',   full:'Project Management System',price:'Rs 18,000',color:'#E4572E',blurb:'Run plant projects with tasks and milestones.'}
 ];
-function cat(code){return CAT.filter(function(m){return m.code===code;})[0];}
+function cat(c){return CAT.filter(function(m){return m.code===c;})[0];}
 var esc=D.esc;
-var KEY='4m_factory_v1';
-function load(){try{var r=localStorage.getItem(KEY);if(r)return JSON.parse(r);}catch(e){}return null;}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
-var st=load()||{factory:'4M Demo Plastics',enabled:{cmms:true,wms:true}};
-var signed=false, view='dash', activeMod=null;
-
-function tile(m,sz){return '<div class="mtile" style="background:'+m.color+';'+(sz?'width:'+sz+'px;height:'+sz+'px;font-size:12px':'')+'">'+m.code.toUpperCase()+'</div>';}
+var API='api.php';
+function api(a,p){return fetch(API+'?action='+a,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p||{})}).then(function(r){return r.json();}).catch(function(){return {ok:false,error:'Network error — please try again.'};});}
+var SKEY='4m_df_session';
+function saveSess(s){try{s?localStorage.setItem(SKEY,JSON.stringify(s)):localStorage.removeItem(SKEY);}catch(e){}}
+function loadSess(){try{return JSON.parse(localStorage.getItem(SKEY)||'null');}catch(e){return null;}}
+var sess=loadSess(), me=null, view='dash', activeMod=null, stab='trial', leadsCache=null, signupInterests=[];
 function root(){return document.getElementById('approot')||(function(){var r=document.createElement('div');r.id='approot';document.body.appendChild(r);return r;})();}
+function val(id){var e=document.getElementById(id);return e?e.value.trim():'';}
+function tile(m){return '<div class="mtile" style="background:'+m.color+'">'+m.code.toUpperCase()+'</div>';}
+function kpi(v,l,cls){return '<div class="kpi '+(cls||'')+'"><div class="l">'+esc(l)+'</div><div class="v">'+v+'</div></div>';}
+function logoSpan(white){return '<span style="display:grid;grid-template-columns:13px 13px;gap:3px"><span style="width:13px;height:13px;border-radius:4px;background:#E4572E"></span><span style="width:13px;height:13px;border-radius:4px;background:#0E7C7B"></span><span style="width:13px;height:13px;border-radius:4px;background:#F2A541"></span><span style="width:13px;height:13px;border-radius:4px;background:'+(white?'#fff':'#12262B')+'"></span></span>';}
+function badge(sub){return '<span class="demo-badge">'+esc(sub||'Demo')+'</span>';}
 
-function showLogin(){
-  root().innerHTML='<div class="plogin-wrap"><div class="plogin"><div class="brand"><span class="logo" style="display:grid;grid-template-columns:14px 14px;gap:3px"><span style="width:14px;height:14px;border-radius:4px;background:#E4572E"></span><span style="width:14px;height:14px;border-radius:4px;background:#0E7C7B"></span><span style="width:14px;height:14px;border-radius:4px;background:#F2A541"></span><span style="width:14px;height:14px;border-radius:4px;background:#12262B"></span></span><div class="nm" style="font-weight:800;font-size:17px;margin-left:10px">4M<small style="display:block;font-size:10px;letter-spacing:1.5px;color:#9FB3BA">CONSULTANTS</small></div></div>'
-    +'<h2>Digital Factory</h2><div class="sub">Sign in as the factory master to manage modules</div>'
-    +'<div class="fld"><label>Username</label><input id="lg-u" value="admin"></div>'
-    +'<div class="fld"><label>Password</label><input id="lg-p" type="password" value="admin123"></div>'
-    +'<div class="err" id="lg-e" style="color:var(--bad);font-size:13px;min-height:16px"></div>'
-    +'<button class="btn btn-pri" style="width:100%;justify-content:center;margin-top:6px" id="lg-go">Sign in</button>'
-    +'<div class="hint" style="text-align:center;margin-top:14px">Demo master login — <b>admin / admin123</b></div></div></div>';
-  document.getElementById('lg-go').addEventListener('click',doLogin);
-  document.getElementById('lg-p').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin();});
+/* ---------- boot ---------- */
+function boot(){
+  if(sess&&sess.token){
+    api('me',{token:sess.token}).then(function(r){
+      if(r.ok){ sess.role=r.role; if(r.role==='trial')me=r.lead; saveSess(sess); view='dash'; renderApp(); }
+      else { sess=null; saveSess(null); showLanding(); }
+    });
+  } else showLanding();
+}
+
+/* ---------- landing ---------- */
+function showLanding(){
+  var hero='<div class="df-hero" style="flex:1;min-width:270px;color:#fff;max-width:430px">'
+    +'<div style="margin-bottom:18px">'+logoSpan(true)+'</div>'
+    +'<h1 style="font-size:30px;line-height:1.15;margin-bottom:12px">Run your whole plant on one Digital Factory.</h1>'
+    +'<p style="color:#AEC2C7;font-size:15px;margin-bottom:20px">Maintenance, warehouse, quality, planning and projects — one platform your own team can run. Start a free 7-day trial with every module unlocked.</p>'
+    +'<div style="display:flex;flex-direction:column;gap:9px">'+CAT.map(function(m){return '<div style="display:flex;align-items:center;gap:10px;color:#DCE6E8;font-size:13.5px"><span style="width:10px;height:10px;border-radius:3px;background:'+m.color+'"></span><b style="color:#fff">'+m.code.toUpperCase()+'</b> · '+esc(m.full)+'</div>';}).join('')+'</div></div>';
+  var card='<div class="plogin" style="margin:0"><div class="df-tabs"><button data-t="trial" class="'+(stab==='trial'?'on':'')+'">Start free trial</button><button data-t="login" class="'+(stab==='login'?'on':'')+'">Log in</button></div><div id="authbody"></div></div>';
+  root().innerHTML='<div class="plogin-wrap"><div class="df-landing" style="display:flex;gap:40px;align-items:center;justify-content:center;flex-wrap:wrap;max-width:940px;width:100%">'+hero+card+'</div></div>';
+  document.querySelectorAll('.df-tabs button').forEach(function(b){b.addEventListener('click',function(){stab=b.getAttribute('data-t');showLanding();});});
+  if(stab==='trial')renderSignup();else renderLogin();
+}
+function renderSignup(){
+  var b=document.getElementById('authbody');
+  b.innerHTML='<h2 style="font-size:19px;margin-bottom:3px">Start your 7-day free trial</h2><div class="sub" style="color:var(--muted);font-size:13px;margin-bottom:16px">Tell us about your plant — access is set up for you.</div>'
+    +'<div class="fld"><label>Factory / company name *</label><input id="s-company"></div>'
+    +'<div class="fgrid2"><div class="fld"><label>Your name</label><input id="s-contact"></div><div class="fld"><label>Phone / WhatsApp</label><input id="s-phone"></div></div>'
+    +'<div class="fgrid2"><div class="fld"><label>Work email *</label><input id="s-email" type="email" autocomplete="email"></div><div class="fld"><label>Password *</label><input id="s-pass" type="password" autocomplete="new-password"></div></div>'
+    +'<div class="fgrid2"><div class="fld"><label>City</label><input id="s-city"></div><div class="fld"><label>Plant size / machines</label><input id="s-mach" placeholder="e.g. 8 extrusion lines"></div></div>'
+    +'<div class="fld"><label>Factory type</label><select id="s-ftype"><option value="">Select…</option><option>PVC pipe extrusion</option><option>PPRC pipe extrusion</option><option>PVC fittings</option><option>Cable &amp; wire</option><option>Injection molding</option><option>Blow molding</option><option>Other manufacturing</option></select></div>'
+    +'<div class="fld"><label>Modules you are interested in</label><div class="chips" id="s-interests">'+CAT.map(function(m){return '<span class="chip" data-c="'+m.code+'">'+m.code.toUpperCase()+'</span>';}).join('')+'</div></div>'
+    +'<div class="fld"><label>What are you hoping to improve? (optional)</label><textarea id="s-notes" rows="2"></textarea></div>'
+    +'<div class="err" id="s-err" style="color:var(--bad);font-size:13px;min-height:15px"></div>'
+    +'<button class="btn btn-pri" id="s-go" style="width:100%;justify-content:center">Create my trial account</button>';
+  signupInterests=[];
+  b.querySelectorAll('#s-interests .chip').forEach(function(c){c.addEventListener('click',function(){var k=c.getAttribute('data-c');if(c.classList.contains('on')){c.classList.remove('on');signupInterests=signupInterests.filter(function(x){return x!==k;});}else{c.classList.add('on');signupInterests.push(k);}});});
+  document.getElementById('s-go').addEventListener('click',doSignup);
+}
+function doSignup(){
+  var payload={company:val('s-company'),contact:val('s-contact'),phone:val('s-phone'),email:val('s-email'),password:(document.getElementById('s-pass')||{}).value||'',city:val('s-city'),machines:val('s-mach'),ftype:val('s-ftype'),interests:signupInterests,notes:val('s-notes')};
+  var err=document.getElementById('s-err');
+  if(!payload.company||!payload.email||!payload.password){err.textContent='Please fill in factory name, email and password.';return;}
+  var go=document.getElementById('s-go');go.disabled=true;go.textContent='Submitting…';
+  api('signup',payload).then(function(r){
+    if(!r.ok){err.textContent=r.error||'Could not sign up.';go.disabled=false;go.textContent='Create my trial account';return;}
+    sess={role:'trial',token:r.token};saveSess(sess);me=r.lead;showPending(r.lead);
+  });
+}
+function renderLogin(){
+  var b=document.getElementById('authbody');
+  b.innerHTML='<h2 style="font-size:19px;margin-bottom:3px">Log in</h2><div class="sub" style="color:var(--muted);font-size:13px;margin-bottom:16px">For trial users and the factory owner.</div>'
+    +'<div class="fld"><label>Email or username</label><input id="l-user" autocomplete="username"></div>'
+    +'<div class="fld"><label>Password</label><input id="l-pass" type="password" autocomplete="current-password"></div>'
+    +'<div class="err" id="l-err" style="color:var(--bad);font-size:13px;min-height:15px"></div>'
+    +'<button class="btn btn-pri" id="l-go" style="width:100%;justify-content:center">Log in</button>';
+  document.getElementById('l-go').addEventListener('click',doLogin);
+  document.getElementById('l-pass').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin();});
 }
 function doLogin(){
-  var u=document.getElementById('lg-u').value.trim().toLowerCase(), p=document.getElementById('lg-p').value;
-  if(u==='admin'&&p==='admin123'){ signed=true; var h=(location.hash||'').replace('#','').toLowerCase(); if(cat(h)){ st.enabled[h]=true; save(); openMod(h); } else { view='dash'; activeMod=null; renderApp(); } }
-  else document.getElementById('lg-e').textContent='Use admin / admin123 for the demo.';
+  var u=val('l-user'),p=(document.getElementById('l-pass')||{}).value||'',err=document.getElementById('l-err');
+  if(!u||!p){err.textContent='Enter your email and password.';return;}
+  var go=document.getElementById('l-go');go.disabled=true;go.textContent='Checking…';
+  api('login',{email:u,user:u,password:p}).then(function(r){
+    if(!r.ok){err.textContent=r.error||'Login failed.';go.disabled=false;go.textContent='Log in';return;}
+    sess={role:r.role,token:r.token};saveSess(sess);
+    if(r.role==='trial')me=r.lead;
+    view='dash';activeMod=null;renderApp();
+  });
 }
-function openMod(code){ st.enabled[code]=true; save(); activeMod=code; view='mod'; renderApp(); }
 
-function renderApp(){
-  var mods=CAT.filter(function(m){return st.enabled[m.code];});
-  var nav='<div class="pnav"><a data-v="dash" class="'+(view==='dash'?'on':'')+'">▦ Factory dashboard</a><a data-v="market" class="'+(view==='market'?'on':'')+'">▧ Marketplace</a>'
-    +'<div class="lbl">Your modules</div>'
-    +(mods.length?mods.map(function(m){return '<a data-mod="'+m.code+'" class="'+(view==='mod'&&activeMod===m.code?'on':'')+'"><span class="mdot" style="background:'+m.color+'"></span>'+esc(m.name)+'</a>';}).join(''):'<div class="hint" style="padding:4px 12px;color:#64808A">None yet — add from Marketplace.</div>')
-    +'<div class="lbl">Admin</div><a data-v="config" class="'+(view==='config'?'on':'')+'">⚙ Configuration</a><a data-v="logout">⟵ Sign out</a></div>';
-  var side='<div class="pside"><div class="sbrand"><span class="logo" style="display:grid;grid-template-columns:13px 13px;gap:3px"><span style="width:13px;height:13px;border-radius:4px;background:#E4572E"></span><span style="width:13px;height:13px;border-radius:4px;background:#0E7C7B"></span><span style="width:13px;height:13px;border-radius:4px;background:#F2A541"></span><span style="width:13px;height:13px;border-radius:4px;background:#fff"></span></span><div class="nm">Digital Factory<small>4M CONSULTANTS</small></div></div>'+nav+'</div>';
-  var title = view==='dash'?'Factory dashboard':view==='market'?'Module marketplace':view==='config'?'Configuration':(activeMod?cat(activeMod).full:'');
-  var top='<div class="ptop"><h2>'+esc(title)+'</h2><div style="display:flex;align-items:center;gap:10px"><span class="demo-badge">Demo · '+esc(st.factory)+'</span><a class="btn btn-wa btn-sm" href="https://wa.me/923399118855" target="_blank" rel="noopener">WhatsApp</a></div></div>';
-  var body='<div class="pbody'+(view==='mod'?' flush':'')+'" id="pbody"></div>';
-  root().innerHTML='<div class="stripe"><span></span><span></span><span></span><span></span></div><div class="pshell">'+side+'<div class="pmain">'+top+body+'</div></div><div class="toast" id="toast"></div>';
-  document.querySelectorAll('.pnav [data-v]').forEach(function(a){a.addEventListener('click',function(){var v=a.getAttribute('data-v');if(v==='logout'){signed=false;showLogin();return;}view=v;activeMod=null;renderApp();});});
+/* ---------- pending -> granted ---------- */
+function showPending(lead){
+  root().innerHTML='<div class="plogin-wrap"><div class="plogin" style="max-width:460px"><div class="df-pending"><div class="df-spin"></div><h2 style="font-size:20px;margin-bottom:8px">Thank you, '+esc(lead.company)+'!</h2><p style="color:var(--muted);font-size:14px">Your details have been saved and submitted for demo approval. Our team is reviewing your request…</p></div></div></div>';
+  setTimeout(function(){ api('approve',{token:sess.token}).then(function(r){ if(r.ok)me=r.lead; showGranted(); }); },5000);
+}
+function showGranted(){
+  var ov=document.createElement('div');ov.className='df-grantwrap';
+  ov.innerHTML='<div class="df-grant"><div class="df-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><h2>Access granted!</h2><p>Your <b>7-day free trial</b> is active with all modules unlocked.</p><button class="btn btn-pri" id="g-go" style="width:100%;justify-content:center">Enter Digital Factory</button></div>';
+  document.body.appendChild(ov);
+  document.getElementById('g-go').addEventListener('click',function(){ov.remove();view='dash';activeMod=null;renderApp();});
+}
+
+/* ---------- shell ---------- */
+function sidebarHTML(roleLabel,nav){return '<div class="pside"><div class="sbrand">'+logoSpan(true)+'<div class="nm">Digital Factory<small>'+esc(roleLabel)+'</small></div></div>'+nav+'</div>';}
+function topbar(title,sub){return '<div class="ptop"><h2>'+esc(title)+'</h2><div style="display:flex;align-items:center;gap:10px">'+badge(sub)+'</div></div>';}
+function titleFor(){ if(view==='mod'&&activeMod)return cat(activeMod).full; return {dash:'Dashboard',services:'Services & pricing',trial:'My trial',leads:'Demo leads'}[view]||''; }
+function bindNav(){
+  document.querySelectorAll('.pnav [data-v]').forEach(function(a){a.addEventListener('click',function(){var v=a.getAttribute('data-v');if(v==='logout')return doLogout();view=v;activeMod=null;renderApp();});});
   document.querySelectorAll('.pnav [data-mod]').forEach(function(a){a.addEventListener('click',function(){openMod(a.getAttribute('data-mod'));});});
-  renderBody();
 }
-function renderBody(){
-  var b=document.getElementById('pbody'); if(!b)return;
-  if(view==='mod'&&activeMod){ b.innerHTML='<iframe class="modframe" src="'+activeMod+'.html?embed=1"></iframe>'; return; }
-  if(view==='market'){ b.innerHTML=marketHTML(); bindMarket(); return; }
-  if(view==='config'){ b.innerHTML=configHTML(); bindConfig(); return; }
-  b.innerHTML=dashHTML(); document.querySelectorAll('#pbody [data-open]').forEach(function(x){x.addEventListener('click',function(){openMod(x.getAttribute('data-open'));});});
+function doLogout(){ api('logout',{token:sess.token}); sess=null;me=null;leadsCache=null;saveSess(null);stab='login';showLanding(); }
+function openMod(c){activeMod=c;view='mod';renderApp();}
+function renderApp(){ return sess.role==='master'?renderMaster():renderTrial(); }
+
+/* ---------- trial ---------- */
+function trialExpired(){ return me && me.daysLeft<=0; }
+function renderTrial(){
+  var nav='<div class="pnav"><a data-v="dash" class="'+(view==='dash'?'on':'')+'">▦ Dashboard</a><div class="lbl">Modules</div>'
+    +CAT.map(function(m){return '<a data-mod="'+m.code+'" class="'+(view==='mod'&&activeMod===m.code?'on':'')+'"><span class="mdot" style="background:'+m.color+'"></span>'+esc(m.name)+'</a>';}).join('')
+    +'<div class="lbl">Account</div><a data-v="services" class="'+(view==='services'?'on':'')+'">🛒 Services &amp; pricing</a><a data-v="trial" class="'+(view==='trial'?'on':'')+'">⏱ My trial</a><a data-v="logout">⟵ Sign out</a></div>';
+  root().innerHTML='<div class="stripe"><span></span><span></span><span></span><span></span></div><div class="pshell">'+sidebarHTML('Trial',nav)+'<div class="pmain">'+topbar(titleFor(),me?me.company:'Trial')+'<div class="pbody'+(view==='mod'?' flush':'')+'" id="pbody"></div></div></div><div class="toast" id="toast"></div>';
+  bindNav(); renderTrialBody();
 }
-function dashHTML(){
-  var mods=CAT.filter(function(m){return st.enabled[m.code];});
-  var h='<div class="welcome"><h1>Welcome to '+esc(st.factory)+'</h1><p>Your Digital Factory runs on modules. Start with what you need today, and switch on more from the Marketplace as you grow — maintenance, warehouse, quality, planning and projects, all in one place.</p></div>';
-  h+='<h3 style="margin-bottom:12px">Your active modules</h3>';
-  if(!mods.length) h+='<div class="empty">No modules enabled yet. Open the <b>Marketplace</b> to add your first one.</div>';
-  else { h+='<div class="dashgrid">'+mods.map(function(m){return '<button class="dtile" data-open="'+m.code+'">'+tile(m)+'<div class="mcode">'+m.code.toUpperCase()+'</div><h3>'+esc(m.full)+'</h3><div class="hint" style="margin-top:6px">Open module →</div></button>';}).join('')+'</div>'; }
-  var off=CAT.filter(function(m){return !st.enabled[m.code];});
-  if(off.length) h+='<h3 style="margin:24px 0 12px">Available to add</h3><div class="dashgrid">'+off.map(function(m){return '<div class="dtile" style="cursor:default;opacity:.85">'+tile(m)+'<div class="mcode">'+m.code.toUpperCase()+'</div><h3>'+esc(m.full)+'</h3><button class="btn btn-ghost btn-sm" style="margin-top:8px" data-enable="'+m.code+'">Enable</button></div>';}).join('')+'</div>';
+function renderTrialBody(){
+  var b=document.getElementById('pbody');if(!b)return;
+  if(view==='mod'&&activeMod){ if(trialExpired()){b.innerHTML=expiredHTML();return;} b.innerHTML='<iframe class="modframe" src="'+activeMod+'.html?embed=1"></iframe>';return; }
+  if(view==='services'){ b.innerHTML=servicesHTML(); bindServices(); return; }
+  if(view==='trial'){ b.innerHTML=trialInfoHTML(); return; }
+  b.innerHTML=trialDashHTML();
+  b.querySelectorAll('[data-open]').forEach(function(x){x.addEventListener('click',function(){openMod(x.getAttribute('data-open'));});});
+  b.querySelectorAll('[data-v2]').forEach(function(x){x.addEventListener('click',function(){view=x.getAttribute('data-v2');activeMod=null;renderApp();});});
+}
+function trialDashHTML(){
+  var dl=me?me.daysLeft:7;
+  var banner='<div class="trial-banner'+(dl<=0?' exp':'')+'"><div><div class="dleft">'+(dl>0?('7-day free trial · '+dl+' day'+(dl===1?'':'s')+' left'):'Your trial has ended')+'</div><div style="font-size:12.5px;color:#D7E6E7">'+(dl>0?('All modules unlocked for '+esc(me.company)):'Contact 4M to continue')+'</div></div>'+(dl>0?'<a class="btn btn-sm" style="background:#fff;color:var(--machine)" data-v2="services">Add services</a>':'<a class="btn btn-wa btn-sm" href="https://wa.me/923399118855" target="_blank" rel="noopener">Talk to 4M</a>')+'</div>';
+  var h=banner+'<div class="welcome" style="margin-bottom:22px"><h1>Welcome, '+esc(me?me.company:'')+'</h1><p>Your Digital Factory is ready. Open any module below — your work is saved as you go.</p></div>';
+  h+='<h3 style="margin-bottom:12px">Your modules</h3><div class="iconwrap">'+CAT.map(function(m){return '<a class="iconcard" data-open="'+m.code+'">'+tile(m)+'<b>'+esc(m.name)+'</b><span>'+m.code.toUpperCase()+'</span></a>';}).join('')+'</div>';
   return h;
 }
-function marketHTML(){
-  return '<div class="hint" style="margin-bottom:16px">Purchase and switch on the modules your plant needs. In the demo, enabling is instant and free.</div><div class="market">'+CAT.map(function(m){var on=st.enabled[m.code];
-    return '<div class="mcard">'+tile(m)+'<div class="mcode" style="margin-top:12px">'+m.code.toUpperCase()+'</div><h3>'+esc(m.full)+'</h3><p>'+esc(m.blurb)+'</p><div class="price">'+esc(m.price)+' <small>/ month</small></div><div class="mfoot">'+(on?'<span class="badge b-green">Enabled</span><div style="display:flex;gap:6px"><button class="btn btn-pri btn-sm" data-open="'+m.code+'">Open</button><button class="btn btn-ghost btn-sm" data-disable="'+m.code+'">Disable</button></div>':'<span></span><button class="btn btn-pri btn-sm" data-enable="'+m.code+'">Purchase &amp; enable</button>')+'</div></div>';}).join('')+'</div>';
+function servicesHTML(){
+  var cart=(me&&me.cart)||[];
+  var rows=CAT.map(function(m){var inc=cart.indexOf(m.code)>=0;return '<div class="svc-row"><div style="display:flex;align-items:center;gap:12px">'+tile(m)+'<div><b>'+esc(m.full)+'</b><div class="hint">'+esc(m.blurb)+'</div></div></div><div style="text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px"><div style="font-weight:800">'+esc(m.price)+' <small style="color:var(--soft);font-weight:600">/mo</small></div><button class="btn '+(inc?'btn-ghost':'btn-pri')+' btn-sm" data-cart="'+m.code+'">'+(inc?'✓ In cart':'Add to cart')+'</button></div></div>';}).join('');
+  var n=cart.length;
+  return '<div class="hint" style="margin-bottom:12px">Add the modules you want to buy. Your selection is shared with the 4M team as your interest.</div>'+rows+'<div class="cartbar"><div><b>'+n+'</b> service'+(n===1?'':'s')+' in cart</div><button class="btn btn-wa" id="svc-quote">Request a quote</button></div>';
 }
-function bindMarket(){
-  document.querySelectorAll('#pbody [data-enable]').forEach(function(b){b.addEventListener('click',function(){var c=b.getAttribute('data-enable');st.enabled[c]=true;save();D.toast(cat(c).name+' enabled');renderApp();});});
-  document.querySelectorAll('#pbody [data-disable]').forEach(function(b){b.addEventListener('click',function(){var c=b.getAttribute('data-disable');delete st.enabled[c];save();D.toast(cat(c).name+' disabled');renderApp();});});
-  document.querySelectorAll('#pbody [data-open]').forEach(function(b){b.addEventListener('click',function(){openMod(b.getAttribute('data-open'));});});
+function bindServices(){
+  document.querySelectorAll('#pbody [data-cart]').forEach(function(btn){btn.addEventListener('click',function(){
+    var c=btn.getAttribute('data-cart');var cart=((me&&me.cart)||[]).slice();
+    if(cart.indexOf(c)>=0)cart=cart.filter(function(x){return x!==c;});else cart.push(c);
+    api('cart',{token:sess.token,cart:cart}).then(function(r){if(r.ok){me=r.lead;renderTrialBody();}});
+  });});
+  var q=document.getElementById('svc-quote');if(q)q.addEventListener('click',function(){D.toast('Thanks! The 4M team will reach out about your selected services.');});
 }
-function configHTML(){
-  return '<div class="panel" style="max-width:560px"><h3>Factory details</h3><div class="fld"><label>Factory name</label><input id="cf-name" value="'+esc(st.factory)+'"></div><button class="btn btn-pri btn-sm" style="margin-top:12px" id="cf-save">Save</button></div>'
-    +'<div class="panel" style="max-width:560px"><h3>Modules</h3>'+CAT.map(function(m){var on=st.enabled[m.code];return '<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)"><span style="display:flex;align-items:center;gap:10px"><span class="mdot" style="width:11px;height:11px;border-radius:4px;background:'+m.color+'"></span>'+esc(m.full)+'</span><button class="btn '+(on?'btn-ghost':'btn-pri')+' btn-sm" data-tog="'+m.code+'">'+(on?'Disable':'Enable')+'</button></div>';}).join('')+'</div>'
-    +'<div class="panel" style="max-width:560px"><h3>Demo</h3><div class="hint">Reset clears all demo data back to the samples.</div><button class="btn btn-ghost btn-sm" style="margin-top:10px" id="cf-reset">Reset whole demo</button></div>';
+function trialInfoHTML(){
+  var dl=me?me.daysLeft:0;
+  return '<div class="panel" style="max-width:520px"><h3>Your trial</h3><div class="kv-grid"><span class="k">Factory</span><span>'+esc(me.company)+'</span><span class="k">Email</span><span>'+esc(me.email)+'</span><span class="k">Status</span><span>'+(dl>0?'<span class="badge b-green">Active · '+dl+' days left</span>':'<span class="badge b-red">Expired</span>')+'</span><span class="k">Trial ends</span><span>'+esc((me.trialEnds||'').slice(0,10))+'</span></div><div class="hint" style="margin-top:14px">Want to keep your Digital Factory after the trial? <a href="https://wa.me/923399118855" target="_blank" rel="noopener">Talk to 4M</a>.</div></div>';
 }
-function bindConfig(){
-  document.getElementById('cf-save').addEventListener('click',function(){st.factory=document.getElementById('cf-name').value.trim()||'My Factory';save();D.toast('Saved');renderApp();});
-  document.querySelectorAll('#pbody [data-tog]').forEach(function(b){b.addEventListener('click',function(){var c=b.getAttribute('data-tog');if(st.enabled[c])delete st.enabled[c];else st.enabled[c]=true;save();renderApp();});});
-  document.getElementById('cf-reset').addEventListener('click',function(){if(confirm('Reset the whole Digital Factory demo?')){try{['4m_factory_v1','4m_cmms_demo_v1','4m_wms_demo_v1','4m_qms_demo_v1','4m_mrp_demo_v1','4m_ppc_demo_v1','4m_pms_demo_v1'].forEach(function(k){localStorage.removeItem(k);});}catch(e){}st={factory:'4M Demo Plastics',enabled:{cmms:true,wms:true}};save();D.toast('Demo reset');view='dash';renderApp();}});
+function expiredHTML(){ return '<div class="empty" style="text-align:center;padding:48px 20px"><h3>Your 7-day trial has ended</h3><p class="hint" style="margin:8px 0 16px">Contact 4M to activate your Digital Factory.</p><a class="btn btn-wa" href="https://wa.me/923399118855" target="_blank" rel="noopener">Talk to 4M on WhatsApp</a></div>'; }
+
+/* ---------- master ---------- */
+function renderMaster(){
+  var nav='<div class="pnav"><a data-v="dash" class="'+(view==='dash'?'on':'')+'">▦ Dashboard</a><a data-v="leads" class="'+(view==='leads'?'on':'')+'">👥 Demo leads</a><div class="lbl">Modules</div>'
+    +CAT.map(function(m){return '<a data-mod="'+m.code+'" class="'+(view==='mod'&&activeMod===m.code?'on':'')+'"><span class="mdot" style="background:'+m.color+'"></span>'+esc(m.name)+'</a>';}).join('')
+    +'<div class="lbl">Admin</div><a data-v="logout">⟵ Sign out</a></div>';
+  root().innerHTML='<div class="stripe"><span></span><span></span><span></span><span></span></div><div class="pshell">'+sidebarHTML('Master',nav)+'<div class="pmain">'+topbar(titleFor(),'Owner · full access')+'<div class="pbody'+(view==='mod'?' flush':'')+'" id="pbody"></div></div></div><div class="toast" id="toast"></div>';
+  bindNav(); renderMasterBody();
 }
-showLogin();
+function renderMasterBody(){
+  var b=document.getElementById('pbody');if(!b)return;
+  if(view==='mod'&&activeMod){ b.innerHTML='<iframe class="modframe" src="'+activeMod+'.html?embed=1"></iframe>'; return; }
+  b.innerHTML='<div class="hint">Loading…</div>';
+  loadLeads(function(){
+    if(view==='leads'){ b.innerHTML=leadsHTML(); bindLeadRows(); return; }
+    b.innerHTML=masterDashHTML();
+    b.querySelectorAll('[data-open]').forEach(function(x){x.addEventListener('click',function(){openMod(x.getAttribute('data-open'));});});
+    b.querySelectorAll('[data-v2]').forEach(function(x){x.addEventListener('click',function(){view=x.getAttribute('data-v2');activeMod=null;renderApp();});});
+    bindLeadRows();
+  });
+}
+function loadLeads(cb){ api('leads',{token:sess.token}).then(function(r){ leadsCache=r.ok?r:{leads:[],stats:{total:0,active:0,pending:0,cartItems:0}}; cb(); }); }
+function masterDashHTML(){
+  var s=leadsCache.stats||{};
+  var kpis='<div class="kpis" style="margin-bottom:22px">'+kpi(s.total||0,'Total signups','ink')+kpi(s.active||0,'Active trials','machine')+kpi(s.pending||0,'Pending','material')+kpi(s.cartItems||0,'Services in carts','man')+'</div>';
+  var recent=(leadsCache.leads||[]).slice(0,5);
+  var tbl=recent.length?('<div class="leadtbl-wrap"><table class="leadtbl"><thead><tr><th>Factory</th><th>Contact</th><th>City</th><th>Interest</th><th>Trial</th></tr></thead><tbody>'+recent.map(rowMini).join('')+'</tbody></table></div>'):'<div class="empty" style="padding:24px"><p class="hint">No demo signups yet. Prospects who start a trial appear here.</p></div>';
+  var h='<div class="welcome" style="margin-bottom:20px"><h1>Owner dashboard</h1><p>Every demo signup with their factory details, interest and cart — plus full access to all modules.</p></div>'+kpis
+    +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3>Recent demo signups</h3><a class="hint" data-v2="leads" style="cursor:pointer;color:var(--machine);font-weight:700">View all →</a></div>'+tbl;
+  h+='<h3 style="margin:26px 0 12px">Modules — full access</h3><div class="iconwrap">'+CAT.map(function(m){return '<a class="iconcard" data-open="'+m.code+'">'+tile(m)+'<b>'+esc(m.name)+'</b><span>'+m.code.toUpperCase()+'</span></a>';}).join('')+'</div>';
+  return h;
+}
+function rowMini(l){ var ints=(l.interests||[]).map(function(c){return cat(c)?cat(c).code.toUpperCase():c;}).join(', ')||'—'; var dl=l.daysLeft; return '<tr data-id="'+l.id+'"><td><b>'+esc(l.company)+'</b></td><td>'+esc(l.contact||'—')+'</td><td>'+esc(l.city||'—')+'</td><td>'+esc(ints)+'</td><td>'+(dl>0?'<span class="badge b-green">'+dl+'d</span>':'<span class="badge b-red">exp</span>')+'</td></tr>'; }
+function rowHTML(l){ var ints=(l.interests||[]).length; var cartn=(l.cart||[]).length; var dl=l.daysLeft; return '<tr data-id="'+l.id+'"><td><b>'+esc(l.company)+'</b></td><td>'+esc(l.contact||'—')+'</td><td>'+esc(l.email)+'</td><td>'+esc(l.phone||'—')+'</td><td>'+esc(l.city||'—')+'</td><td>'+esc(l.ftype||'—')+'</td><td>'+ints+'</td><td>'+cartn+'</td><td>'+(dl>0?'<span class="badge b-green">'+dl+'d</span>':'<span class="badge b-red">exp</span>')+'</td><td>'+esc((l.created_at||'').slice(0,10))+'</td></tr>'; }
+function leadsHTML(){
+  var L=leadsCache.leads||[];
+  if(!L.length)return '<div class="empty" style="text-align:center;padding:48px 20px"><h3>No demo signups yet</h3><p class="hint">When prospects start a trial, they appear here with full details, interest and cart.</p></div>';
+  return '<div class="hint" style="margin-bottom:12px">'+L.length+' demo signup'+(L.length===1?'':'s')+' — tap any row for full details.</div><div class="leadtbl-wrap"><table class="leadtbl"><thead><tr><th>Factory</th><th>Contact</th><th>Email</th><th>Phone</th><th>City</th><th>Type</th><th>Interest</th><th>Cart</th><th>Trial</th><th>Signed up</th></tr></thead><tbody>'+L.map(rowHTML).join('')+'</tbody></table></div>';
+}
+function bindLeadRows(){ document.querySelectorAll('#pbody .leadtbl tbody tr').forEach(function(tr){tr.addEventListener('click',function(){openLead(tr.getAttribute('data-id'));});}); }
+function openLead(id){
+  var l=(leadsCache.leads||[]).filter(function(x){return String(x.id)===String(id);})[0]; if(!l)return;
+  var ints=(l.interests||[]).map(function(c){return cat(c)?cat(c).code.toUpperCase():c;}).join(', ')||'—';
+  var cartList=(l.cart||[]).map(function(c){return cat(c)?cat(c).full:c;});
+  var cart=cartList.length?cartList.map(function(x){return '<div>• '+esc(x)+'</div>';}).join(''):'—';
+  var dl=l.daysLeft, waNum=(l.phone||'').replace(/[^0-9]/g,'');
+  var ov=document.createElement('div');ov.className='df-grantwrap';
+  ov.innerHTML='<div class="df-grant" style="max-width:470px;text-align:left;padding:26px"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px"><div><h2 style="font-size:19px;margin:0">'+esc(l.company)+'</h2><div class="hint">'+esc(l.ftype||'Factory')+(l.city?(' · '+esc(l.city)):'')+'</div></div><button class="btn btn-ghost btn-sm" id="ld-x">Close</button></div>'
+    +'<div class="kv-grid"><span class="k">Contact</span><span>'+esc(l.contact||'—')+'</span><span class="k">Email</span><span>'+esc(l.email)+'</span><span class="k">Phone</span><span>'+esc(l.phone||'—')+'</span><span class="k">Plant size</span><span>'+esc(l.machines||'—')+'</span><span class="k">Interested in</span><span>'+esc(ints)+'</span><span class="k">Trial</span><span>'+(dl>0?'<span class="badge b-green">Active · '+dl+'d left</span>':'<span class="badge b-red">Expired</span>')+'</span><span class="k">Signed up</span><span>'+esc((l.created_at||'').slice(0,10))+'</span></div>'
+    +'<div style="margin-top:14px"><div style="color:var(--soft);font-weight:600;font-size:13px;margin-bottom:5px">In cart (wants to buy)</div>'+cart+'</div>'
+    +(l.notes?('<div style="margin-top:12px"><div style="color:var(--soft);font-weight:600;font-size:13px;margin-bottom:4px">Notes</div><div style="font-size:13.5px">'+esc(l.notes)+'</div></div>'):'')
+    +'<div style="margin-top:16px;display:flex;gap:8px">'+(waNum?('<a class="btn btn-wa btn-sm" href="https://wa.me/'+waNum+'" target="_blank" rel="noopener">WhatsApp</a>'):'')+'<a class="btn btn-ghost btn-sm" href="mailto:'+esc(l.email)+'">Email</a></div></div>';
+  document.body.appendChild(ov);
+  ov.addEventListener('click',function(e){if(e.target===ov)ov.remove();});
+  document.getElementById('ld-x').addEventListener('click',function(){ov.remove();});
+}
+
+boot();
 </script>
 </html>
