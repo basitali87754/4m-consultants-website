@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4M QMS Demo</title><link rel="stylesheet" href="kit.css"></head><body></body>
+<script src="kit.js"></script>
+<script>
+var T=D.today();
+D.boot({
+  key:'4m_qms_demo_v1', code:'QMS', name:'Quality Management System',
+  sub:'Inspections, non-conformances and corrective actions for consistent product quality',
+  nav:[{k:'dash',label:'Dashboard'},{k:'insp',label:'Inspections'},{k:'ncr',label:'Non-Conformances'},{k:'capa',label:'Corrective Actions'}],
+  seed:{
+    inspections:[
+      {id:'q1',batch:'B-2412-07',product:'PVC Pipe 110mm',result:'Pass',defect:'',by:'QC-Imran',date:D.addDays(T,-1)},
+      {id:'q2',batch:'B-2412-06',product:'PVC Pipe 90mm',result:'Fail',defect:'Wall thickness below spec',by:'QC-Imran',date:D.addDays(T,-2)},
+      {id:'q3',batch:'B-2412-05',product:'PVC Elbow 90°',result:'Pass',defect:'',by:'QC-Sana',date:D.addDays(T,-2)},
+      {id:'q4',batch:'B-2412-04',product:'PPRC Pipe 25mm',result:'Fail',defect:'Surface roughness / black spots',by:'QC-Sana',date:D.addDays(T,-4)},
+      {id:'q5',batch:'B-2412-03',product:'PVC Pipe 110mm',result:'Pass',defect:'',by:'QC-Imran',date:D.addDays(T,-5)}
+    ],
+    ncrs:[
+      {id:'n1',no:'NCR-038',title:'Wall thickness variation on 90mm line',source:'In-process inspection',severity:'Major',status:'Investigating',date:D.addDays(T,-2)},
+      {id:'n2',no:'NCR-037',title:'Black spots in PPRC extrusion',source:'Final inspection',severity:'Major',status:'Open',date:D.addDays(T,-4)},
+      {id:'n3',no:'NCR-036',title:'Print legend smudged on pipe',source:'Customer complaint',severity:'Minor',status:'Closed',date:D.addDays(T,-10)}
+    ],
+    capa:[
+      {id:'c1',ncr:'NCR-038',action:'Re-calibrate vacuum tank + verify die gap',owner:'Maintenance',due:D.addDays(T,1),status:'Open'},
+      {id:'c2',ncr:'NCR-037',action:'Purge barrel, check masterbatch lot, clean screen pack',owner:'Production',due:D.addDays(T,-1),status:'Open'},
+      {id:'c3',ncr:'NCR-036',action:'Adjust coder temperature + SOP update',owner:'Production',due:D.addDays(T,-6),status:'Done'}
+    ]
+  },
+  views:{
+    dash:function(DB){
+      var tot=DB.inspections.length, pass=DB.inspections.filter(function(x){return x.result==='Pass';}).length;
+      var rate=tot?Math.round(pass/tot*100):0;
+      var openN=DB.ncrs.filter(function(n){return n.status!=='Closed';}).length;
+      var odc=DB.capa.filter(function(c){return c.status!=='Done' && c.due<=T;}).length;
+      var h='<div class="kpis">'+D.kpi('machine','Pass rate',rate+'%',pass+' of '+tot+' inspections')+D.kpi('man','Reject rate',(100-rate)+'%','this period')+D.kpi('material','Open NCRs',openN,DB.ncrs.length+' total')+D.kpi('ink','CAPA overdue',odc,'past due date')+'</div>';
+      var fail=tot-pass, mx=Math.max(pass,fail,1);
+      h+='<div class="grid2"><div class="panel"><h3>Inspection results</h3><div class="bars">'+D.barRow('Pass',pass,mx,'var(--ok)')+D.barRow('Fail',fail,mx,'var(--bad)')+'</div></div>';
+      h+='<div class="panel"><h3>Open non-conformances</h3><table><tbody>'+(DB.ncrs.filter(function(n){return n.status!=='Closed';}).map(function(n){return '<tr><td><b>'+D.esc(n.no)+'</b> '+D.esc(n.title)+'</td><td style="text-align:right">'+D.badge(n.severity==='Major'?'b-red':'b-amber',n.severity)+'</td></tr>';}).join('')||'<tr><td class="hint">No open NCRs.</td></tr>')+'</tbody></table></div></div>';
+      h+='<div class="panel"><h3>Corrective actions due</h3><table><thead><tr><th>NCR</th><th>Action</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead><tbody>'+DB.capa.map(function(c){var od=c.status!=='Done'&&c.due<=T;return '<tr><td>'+D.esc(c.ncr)+'</td><td>'+D.esc(c.action)+'</td><td>'+D.esc(c.owner)+'</td><td>'+D.badge(c.status==='Done'?'b-green':(od?'b-red':'b-gray'),c.due)+'</td><td>'+D.badge(c.status==='Done'?'b-green':'b-amber',c.status)+'</td></tr>';}).join('')+'</tbody></table></div>';
+      return h;
+    },
+    insp:function(DB){
+      var h=D.toolbar('New inspection','inew');
+      h+='<table><thead><tr><th>Batch</th><th>Product</th><th>Result</th><th>Defect</th><th>By</th><th>Date</th><th></th></tr></thead><tbody>';
+      DB.inspections.slice().reverse().forEach(function(q){h+='<tr><td><b>'+D.esc(q.batch)+'</b></td><td>'+D.esc(q.product)+'</td><td>'+D.badge(q.result==='Pass'?'b-green':'b-red',q.result)+'</td><td>'+D.esc(q.defect||'—')+'</td><td>'+D.esc(q.by)+'</td><td>'+D.esc(q.date)+'</td><td class="row-actions"><button class="ibtn" data-act="itoggle" data-id="'+q.id+'">Toggle result</button></td></tr>';});
+      return h+'</tbody></table>';
+    },
+    ncr:function(DB){
+      var h=D.toolbar('Raise NCR','ncrnew');
+      h+='<table><thead><tr><th>No.</th><th>Title</th><th>Source</th><th>Severity</th><th>Status</th><th></th></tr></thead><tbody>';
+      DB.ncrs.slice().reverse().forEach(function(n){var sc={Open:'b-gray',Investigating:'b-amber',Closed:'b-green'}[n.status]||'b-gray';h+='<tr><td><b>'+D.esc(n.no)+'</b></td><td>'+D.esc(n.title)+'</td><td>'+D.esc(n.source)+'</td><td>'+D.badge(n.severity==='Major'?'b-red':'b-amber',n.severity)+'</td><td>'+D.badge(sc,n.status)+'</td><td class="row-actions">'+(n.status!=='Closed'?'<button class="ibtn" data-act="ncradv" data-id="'+n.id+'">Advance</button>':'')+'</td></tr>';});
+      return h+'</tbody></table>';
+    },
+    capa:function(DB){
+      var h=D.toolbar('New action','capanew');
+      h+='<table><thead><tr><th>NCR</th><th>Action</th><th>Owner</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody>';
+      DB.capa.slice().reverse().forEach(function(c){var od=c.status!=='Done'&&c.due<=T;h+='<tr><td>'+D.esc(c.ncr)+'</td><td>'+D.esc(c.action)+'</td><td>'+D.esc(c.owner)+'</td><td>'+D.badge(od?'b-red':'b-gray',c.due)+'</td><td>'+D.badge(c.status==='Done'?'b-green':'b-amber',c.status)+'</td><td class="row-actions">'+(c.status!=='Done'?'<button class="ibtn" data-act="capadone" data-id="'+c.id+'">Mark done</button>':'')+'</td></tr>';});
+      return h+'</tbody></table>';
+    }
+  },
+  actions:{
+    inew:function(){var html='<h3>New inspection</h3><div class="form-grid">'+D.field('Batch','q-batch','','','e.g. B-2412-08')+D.field('Product','q-prod','')+D.selFld('Result','q-res','Pass',['Pass','Fail'])+D.field('Inspector','q-by','QC')+D.textField('Defect (if fail)','q-def','')+'</div><div class="modal-foot"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-pri" id="q-save">Save</button></div>';
+      var bg=D.openModal(html);bg.querySelector('#q-save').addEventListener('click',function(){var b=D.val(bg,'q-batch').trim();if(!b){D.toast('Enter a batch');return;}D.upsert('inspections',{id:D.uid('q'),batch:b,product:D.val(bg,'q-prod'),result:D.val(bg,'q-res'),defect:D.val(bg,'q-def'),by:D.val(bg,'q-by')||'QC',date:T});bg.remove();D.toast('Inspection saved');});},
+    itoggle:function(id){var q=D.find('inspections',id);if(!q)return;q.result=q.result==='Pass'?'Fail':'Pass';D.upsert('inspections',q);},
+    ncrnew:function(){var html='<h3>Raise non-conformance</h3><div class="form-grid">'+D.field('Title','nc-t','')+D.selFld('Source','nc-s','In-process inspection',['In-process inspection','Final inspection','Customer complaint','Supplier'])+D.selFld('Severity','nc-sev','Major',['Major','Minor'])+'</div><div class="modal-foot"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-pri" id="nc-save">Raise</button></div>';
+      var bg=D.openModal(html);bg.querySelector('#nc-save').addEventListener('click',function(){var t=D.val(bg,'nc-t').trim();if(!t){D.toast('Enter a title');return;}var mx=D.coll('ncrs').reduce(function(m,n){var x=parseInt((n.no||'').replace(/\D/g,''))||0;return Math.max(m,x);},35);D.upsert('ncrs',{id:D.uid('n'),no:'NCR-0'+(mx+1),title:t,source:D.val(bg,'nc-s'),severity:D.val(bg,'nc-sev'),status:'Open',date:T});bg.remove();D.toast('NCR raised');});},
+    ncradv:function(id){var n=D.find('ncrs',id);if(!n)return;n.status=n.status==='Open'?'Investigating':'Closed';D.upsert('ncrs',n);D.toast(n.no+' → '+n.status);},
+    capanew:function(){var ncrs=D.coll('ncrs').map(function(n){return n.no;});var html='<h3>New corrective action</h3><div class="form-grid">'+'<div class="fld"><label>Against NCR</label><select id="ca-ncr">'+ncrs.map(function(n){return '<option>'+D.esc(n)+'</option>';}).join('')+'</select></div>'+D.field('Owner','ca-own','Production')+D.field('Due date','ca-due',D.addDays(T,3),'date')+D.textField('Action','ca-act','')+'</div><div class="modal-foot"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-pri" id="ca-save">Add</button></div>';
+      var bg=D.openModal(html);bg.querySelector('#ca-save').addEventListener('click',function(){var a=D.val(bg,'ca-act').trim();if(!a){D.toast('Enter the action');return;}D.upsert('capa',{id:D.uid('c'),ncr:D.val(bg,'ca-ncr'),action:a,owner:D.val(bg,'ca-own'),due:D.val(bg,'ca-due'),status:'Open'});bg.remove();D.toast('Action added');});},
+    capadone:function(id){var c=D.find('capa',id);if(!c)return;c.status='Done';D.upsert('capa',c);D.toast('Action closed');}
+  }
+});
+</script>
+</html>

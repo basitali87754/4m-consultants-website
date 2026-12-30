@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4M CMMS Demo</title><link rel="stylesheet" href="kit.css"></head><body></body>
+<script src="kit.js"></script>
+<script>
+var T=D.today();
+function fdays(f){return {'Weekly':7,'Monthly':30,'250 hrs':15,'Quarterly':90,'Daily':1}[f]||30;}
+D.boot({
+  key:'4m_cmms_demo_v1', code:'CMMS', name:'Computerized Maintenance Management',
+  sub:'Work orders, assets, preventive maintenance and spares for your plant',
+  nav:[{k:'dash',label:'Dashboard'},{k:'wo',label:'Work Orders'},{k:'assets',label:'Assets'},{k:'pm',label:'Preventive Maintenance'},{k:'spares',label:'Spares'}],
+  seed:{
+    assets:[
+      {id:'a1',name:'PVC Extrusion Line 1',loc:'Plot 706',type:'Extrusion',status:'Running',crit:'High'},
+      {id:'a2',name:'PVC Extrusion Line 2',loc:'Plot 706',type:'Extrusion',status:'Down',crit:'High'},
+      {id:'a3',name:'Injection Moulding M/C 3',loc:'Plot 85/86',type:'Injection',status:'Running',crit:'Medium'},
+      {id:'a4',name:'Air Compressor (Atlas Copco)',loc:'Utilities',type:'Compressor',status:'Running',crit:'High'},
+      {id:'a5',name:'Chiller Unit 1',loc:'Utilities',type:'Chiller',status:'Maintenance',crit:'High'},
+      {id:'a6',name:'Cooling Tower',loc:'Utilities',type:'Cooling',status:'Running',crit:'Medium'},
+      {id:'a7',name:'Diesel Generator 500kVA',loc:'Utilities',type:'Generator',status:'Running',crit:'High'},
+      {id:'a8',name:'Belling Machine',loc:'Plot 706',type:'Extrusion',status:'Running',crit:'Low'}
+    ],
+    workorders:[
+      {id:'w1',no:'WO-1048',asset:'PVC Extrusion Line 2',problem:'Screw drive tripping on overload',type:'Breakdown',priority:'High',status:'In progress',by:'Electrical team',date:D.addDays(T,-1)},
+      {id:'w2',no:'WO-1047',asset:'Chiller Unit 1',problem:'Low cooling, compressor noise',type:'Breakdown',priority:'High',status:'Open',by:'Unassigned',date:T},
+      {id:'w3',no:'WO-1046',asset:'Air Compressor (Atlas Copco)',problem:'250-hr service',type:'Preventive',priority:'Medium',status:'Done',by:'Mechanical team',date:D.addDays(T,-3)},
+      {id:'w4',no:'WO-1045',asset:'Injection Moulding M/C 3',problem:'Heater zone 2 not reaching set temp',type:'Breakdown',priority:'Medium',status:'Open',by:'Unassigned',date:T}
+    ],
+    pm:[
+      {id:'p1',asset:'Air Compressor (Atlas Copco)',task:'Air/oil filter + oil level check',freq:'Weekly',last:D.addDays(T,-8),next:D.addDays(T,-1)},
+      {id:'p2',asset:'Chiller Unit 1',task:'Condenser clean + gas pressure',freq:'Monthly',last:D.addDays(T,-20),next:D.addDays(T,10)},
+      {id:'p3',asset:'Diesel Generator 500kVA',task:'Oil + filter service',freq:'250 hrs',last:D.addDays(T,-30),next:D.addDays(T,4)},
+      {id:'p4',asset:'PVC Extrusion Line 1',task:'Gearbox oil level + alignment',freq:'Monthly',last:D.addDays(T,-28),next:D.addDays(T,2)},
+      {id:'p5',asset:'Cooling Tower',task:'Fan belt + water treatment',freq:'Weekly',last:D.addDays(T,-9),next:D.addDays(T,-2)}
+    ],
+    spares:[
+      {id:'s1',name:'Heater band 230V 2kW',stock:6,min:10,unit:'pc'},
+      {id:'s2',name:'VFD 7.5kW',stock:1,min:2,unit:'pc'},
+      {id:'s3',name:'Contactor 25A',stock:14,min:6,unit:'pc'},
+      {id:'s4',name:'Bearing 6205 ZZ',stock:3,min:8,unit:'pc'},
+      {id:'s5',name:'Compressor oil 20L',stock:2,min:2,unit:'can'},
+      {id:'s6',name:'V-belt B-75',stock:9,min:4,unit:'pc'}
+    ]
+  },
+  views:{
+    dash:function(DB){
+      var open=DB.workorders.filter(function(w){return w.status!=='Done';}).length;
+      var down=DB.assets.filter(function(a){return a.status==='Down';}).length;
+      var odpm=DB.pm.filter(function(p){return p.next<=T;}).length;
+      var low=DB.spares.filter(function(s){return s.stock<=s.min;}).length;
+      var st={Open:0,'In progress':0,Done:0}; DB.workorders.forEach(function(w){st[w.status]=(st[w.status]||0)+1;});
+      var mx=Math.max(st.Open,st['In progress'],st.Done,1);
+      var h='<div class="kpis">'+D.kpi('man','Open work orders',open,DB.workorders.length+' total')+D.kpi('ink','Assets down',down,DB.assets.length+' assets')+D.kpi('material','PM due / overdue',odpm,'preventive tasks')+D.kpi('machine','Spares low',low,'below minimum')+'</div>';
+      h+='<div class="grid2"><div class="panel"><h3>Work orders by status</h3><div class="bars">'+D.barRow('Open',st.Open,mx,'var(--man)')+D.barRow('In progress',st['In progress'],mx,'var(--material)')+D.barRow('Done',st.Done,mx,'var(--ok)')+'</div></div>';
+      var opm=DB.pm.slice().sort(function(a,b){return a.next.localeCompare(b.next);}).slice(0,5);
+      h+='<div class="panel"><h3>Preventive maintenance due</h3><table><tbody>'+opm.map(function(p){var due=p.next<=T;return '<tr><td>'+D.esc(p.asset)+'<div class="sub-txt">'+D.esc(p.task)+'</div></td><td style="text-align:right">'+D.badge(due?'b-amber':'b-gray',p.next)+'</td></tr>';}).join('')+'</tbody></table></div></div>';
+      h+='<div class="grid2"><div class="panel"><h3>Assets needing attention</h3><table><tbody>'+DB.assets.filter(function(a){return a.status!=='Running';}).map(function(a){return '<tr><td><b>'+D.esc(a.name)+'</b><div class="sub-txt">'+D.esc(a.loc)+'</div></td><td style="text-align:right">'+D.badge(a.status==='Down'?'b-red':'b-amber',a.status)+'</td></tr>';}).join('')+'</tbody></table></div>';
+      h+='<div class="panel"><h3>Low spares</h3><table><tbody>'+DB.spares.filter(function(s){return s.stock<=s.min;}).map(function(s){return '<tr><td>'+D.esc(s.name)+'</td><td class="num">'+s.stock+' / min '+s.min+'</td></tr>';}).join('')+'</tbody></table></div></div>';
+      return h;
+    },
+    wo:function(DB){
+      var h=D.toolbar('New work order','wnew');
+      var rows=DB.workorders.slice().reverse();
+      if(!rows.length) return h+'<div class="empty">No work orders.</div>';
+      h+='<table><thead><tr><th>No.</th><th>Asset</th><th>Problem</th><th>Type</th><th>Priority</th><th>Status</th><th>Assigned</th><th></th></tr></thead><tbody>';
+      rows.forEach(function(w){var pc={High:'b-red',Medium:'b-amber',Low:'b-gray'}[w.priority]||'b-gray';var sc={Open:'b-gray','In progress':'b-teal',Done:'b-green'}[w.status]||'b-gray';
+        h+='<tr><td><b>'+D.esc(w.no)+'</b></td><td>'+D.esc(w.asset)+'</td><td>'+D.esc(w.problem)+'</td><td>'+D.esc(w.type)+'</td><td>'+D.badge(pc,w.priority)+'</td><td>'+D.badge(sc,w.status)+'</td><td>'+D.esc(w.by)+'</td><td class="row-actions">'+(w.status!=='Done'?'<button class="ibtn" data-act="wadv" data-id="'+w.id+'">Advance</button>':'')+'<button class="ibtn del" data-act="wdel" data-id="'+w.id+'">Del</button></td></tr>';});
+      return h+'</tbody></table>';
+    },
+    assets:function(DB){
+      var h=D.toolbar('Add asset','anew');
+      h+='<table><thead><tr><th>Asset</th><th>Location</th><th>Type</th><th>Criticality</th><th>Status</th><th></th></tr></thead><tbody>';
+      DB.assets.forEach(function(a){var sc={Running:'b-green',Down:'b-red',Maintenance:'b-amber'}[a.status]||'b-gray';
+        h+='<tr><td><b>'+D.esc(a.name)+'</b></td><td>'+D.esc(a.loc)+'</td><td>'+D.esc(a.type)+'</td><td>'+D.badge(a.crit==='High'?'b-red':(a.crit==='Medium'?'b-amber':'b-gray'),a.crit)+'</td><td>'+D.badge(sc,a.status)+'</td><td class="row-actions"><button class="ibtn" data-act="astatus" data-id="'+a.id+'">Change status</button></td></tr>';});
+      return h+'</tbody></table><div class="hint" style="margin-top:8px">Tip: “Change status” cycles Running → Down → Maintenance.</div>';
+    },
+    pm:function(DB){
+      var h='<div class="hint" style="margin-bottom:12px">Scheduled preventive tasks. Marking one done sets the next due date by its frequency.</div><table><thead><tr><th>Asset</th><th>Task</th><th>Frequency</th><th>Last done</th><th>Next due</th><th>Status</th><th></th></tr></thead><tbody>';
+      DB.pm.slice().sort(function(a,b){return a.next.localeCompare(b.next);}).forEach(function(p){var due=p.next<=T;
+        h+='<tr><td><b>'+D.esc(p.asset)+'</b></td><td>'+D.esc(p.task)+'</td><td>'+D.esc(p.freq)+'</td><td>'+D.esc(p.last||'—')+'</td><td>'+D.esc(p.next)+'</td><td>'+D.badge(due?'b-amber':'b-green',due?'Due':'Scheduled')+'</td><td class="row-actions"><button class="ibtn" data-act="pmdone" data-id="'+p.id+'">Mark done</button></td></tr>';});
+      return h+'</tbody></table>';
+    },
+    spares:function(DB){
+      var h=D.toolbar('Add spare','snew');
+      h+='<table><thead><tr><th>Spare part</th><th class="num">In stock</th><th class="num">Min</th><th>Status</th><th></th></tr></thead><tbody>';
+      DB.spares.forEach(function(s){var low=s.stock<=s.min;
+        h+='<tr><td><b>'+D.esc(s.name)+'</b></td><td class="num">'+s.stock+' '+D.esc(s.unit)+'</td><td class="num">'+s.min+'</td><td>'+D.badge(low?'b-red':'b-green',low?'Reorder':'OK')+'</td><td class="row-actions"><button class="ibtn" data-act="sin" data-id="'+s.id+'">+ Receive</button><button class="ibtn" data-act="sout" data-id="'+s.id+'">− Issue</button></td></tr>';});
+      return h+'</tbody></table>';
+    }
+  },
+  actions:{
+    wnew:function(){var assets=D.coll('assets').map(function(a){return a.name;});
+      var html='<h3>New work order</h3><div class="form-grid">'
+        +'<div class="fld"><label>Asset</label><select id="w-asset">'+assets.map(function(n){return '<option>'+D.esc(n)+'</option>';}).join('')+'</select></div>'
+        +D.selFld('Type','w-type','Breakdown',['Breakdown','Preventive','Inspection'])+D.selFld('Priority','w-prio','Medium',['High','Medium','Low'])+D.field('Assign to','w-by','Unassigned')
+        +D.textField('Problem / task','w-prob','','Describe the issue')
+        +'</div><div class="modal-foot"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-pri" id="w-save">Create</button></div>';
+      var bg=D.openModal(html);
+      bg.querySelector('#w-save').addEventListener('click',function(){var prob=D.val(bg,'w-prob').trim();if(!prob){D.toast('Enter the problem');return;}
+        var mx=D.coll('workorders').reduce(function(m,w){var n=parseInt((w.no||'').replace(/\D/g,''))||0;return Math.max(m,n);},1044);
+        D.upsert('workorders',{id:D.uid('w'),no:'WO-'+(mx+1),asset:D.val(bg,'w-asset'),problem:prob,type:D.val(bg,'w-type'),priority:D.val(bg,'w-prio'),status:'Open',by:D.val(bg,'w-by')||'Unassigned',date:T});
+        bg.remove();D.toast('Work order created');});
+    },
+    wadv:function(id){var w=D.find('workorders',id);if(!w)return;w.status=w.status==='Open'?'In progress':'Done';D.upsert('workorders',w);D.toast('WO '+w.no+' → '+w.status);},
+    wdel:function(id){if(confirm('Delete this work order?'))D.remove('workorders',id);},
+    anew:function(){var html='<h3>Add asset</h3><div class="form-grid">'+D.field('Name','a-name','','','e.g. Mixer 2')+D.field('Location','a-loc','')+D.selFld('Type','a-type','Extrusion',['Extrusion','Injection','Compressor','Chiller','Cooling','Generator','Other'])+D.selFld('Criticality','a-crit','Medium',['High','Medium','Low'])+'</div><div class="modal-foot"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-pri" id="a-save">Add</button></div>';
+      var bg=D.openModal(html);bg.querySelector('#a-save').addEventListener('click',function(){var n=D.val(bg,'a-name').trim();if(!n){D.toast('Enter a name');return;}D.upsert('assets',{id:D.uid('a'),name:n,loc:D.val(bg,'a-loc'),type:D.val(bg,'a-type'),status:'Running',crit:D.val(bg,'a-crit')});bg.remove();D.toast('Asset added');});},
+    astatus:function(id){var a=D.find('assets',id);if(!a)return;var order=['Running','Down','Maintenance'];a.status=order[(order.indexOf(a.status)+1)%3];D.upsert('assets',a);D.toast(a.name+' → '+a.status);},
+    pmdone:function(id){var p=D.find('pm',id);if(!p)return;p.last=T;p.next=D.addDays(T,fdays(p.freq));D.upsert('pm',p);D.toast('PM done — next due '+p.next);},
+    snew:function(){var html='<h3>Add spare</h3><div class="form-grid">'+D.field('Name','s-name','')+D.field('Unit','s-unit','pc')+D.field('In stock','s-stock',0,'number')+D.field('Minimum','s-min',0,'number')+'</div><div class="modal-foot"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-pri" id="s-save">Add</button></div>';
+      var bg=D.openModal(html);bg.querySelector('#s-save').addEventListener('click',function(){var n=D.val(bg,'s-name').trim();if(!n){D.toast('Enter a name');return;}D.upsert('spares',{id:D.uid('s'),name:n,unit:D.val(bg,'s-unit')||'pc',stock:Number(D.val(bg,'s-stock'))||0,min:Number(D.val(bg,'s-min'))||0});bg.remove();D.toast('Spare added');});},
+    sin:function(id){var s=D.find('spares',id);if(!s)return;var q=parseInt(prompt('Receive quantity for '+s.name,'5'));if(q>0){s.stock+=q;D.upsert('spares',s);D.toast('Received '+q+' '+s.unit);}},
+    sout:function(id){var s=D.find('spares',id);if(!s)return;var q=parseInt(prompt('Issue quantity for '+s.name,'1'));if(q>0){s.stock=Math.max(0,s.stock-q);D.upsert('spares',s);D.toast('Issued '+q+' '+s.unit);}}
+  }
+});
+</script>
+</html>

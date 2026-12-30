@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4M PMS Demo</title><link rel="stylesheet" href="kit.css"></head><body></body>
+<script src="kit.js"></script>
+<script>
+var T=D.today();
+D.boot({
+  key:'4m_pms_demo_v1', code:'PMS', name:'Project Management System',
+  sub:'Run plant projects — installations, upgrades and assessments — with tasks and milestones',
+  nav:[{k:'dash',label:'Dashboard'},{k:'proj',label:'Projects'},{k:'tasks',label:'Tasks'},{k:'mile',label:'Milestones'}],
+  seed:{
+    projects:[
+      {id:'pj1',name:'New PPRC line commissioning',client:'Internal — Plot 263',status:'Active',progress:60},
+      {id:'pj2',name:'1.2 MW solar installation',client:'Internal — Utilities',status:'Active',progress:35},
+      {id:'pj3',name:'Al-Noor plant assessment',client:'Al-Noor Plastics',status:'Active',progress:20}
+    ],
+    tasks:[
+      {id:'t1',project:'New PPRC line commissioning',title:'Die & calibration tank setup',owner:'Mechanical',status:'Doing',due:D.addDays(T,3)},
+      {id:'t2',project:'New PPRC line commissioning',title:'Power & VFD wiring',owner:'Electrical',status:'To do',due:D.addDays(T,5)},
+      {id:'t3',project:'1.2 MW solar installation',title:'Structure fabrication',owner:'Contractor',status:'Done',due:D.addDays(T,-2)},
+      {id:'t4',project:'1.2 MW solar installation',title:'Inverter commissioning',owner:'Electrical',status:'To do',due:D.addDays(T,-1)},
+      {id:'t5',project:'Al-Noor plant assessment',title:'Energy audit visit',owner:'Basit',status:'Doing',due:D.addDays(T,1)}
+    ],
+    milestones:[
+      {id:'ms1',project:'New PPRC line commissioning',title:'First trial run',date:D.addDays(T,7),done:false},
+      {id:'ms2',project:'1.2 MW solar installation',title:'Grid synchronisation',date:D.addDays(T,20),done:false},
+      {id:'ms3',project:'Al-Noor plant assessment',title:'Report delivered',date:D.addDays(T,10),done:false}
+    ]
+  },
+  views:{
+    dash:function(DB){
+      var active=DB.projects.filter(function(p){return p.status==='Active';}).length;
+      var overdue=DB.tasks.filter(function(t){return t.status!=='Done' && t.due<=T;}).length;
+      var done=DB.tasks.filter(function(t){return t.status==='Done';}).length;
+      var avg=DB.projects.length?Math.round(DB.projects.reduce(function(a,p){return a+p.progress;},0)/DB.projects.length):0;
+      var h='<div class="kpis">'+D.kpi('machine','Active projects',active,DB.projects.length+' total')+D.kpi('man','Overdue tasks',overdue,DB.tasks.length+' tasks')+D.kpi('material','Tasks done',done+' / '+DB.tasks.length,'completed')+D.kpi('ink','Avg progress',avg+'%','across projects')+'</div>';
+      h+='<div class="panel"><h3>Project progress</h3><div class="bars">'+DB.projects.map(function(p){return D.barRow(p.name,p.progress,100,'var(--machine)',p.progress+'%');}).join('')+'</div></div>';
+      h+='<div class="panel"><h3>Upcoming milestones</h3><table><tbody>'+DB.milestones.slice().sort(function(a,b){return a.date.localeCompare(b.date);}).map(function(m){return '<tr><td><b>'+D.esc(m.title)+'</b><div class="sub-txt">'+D.esc(m.project)+'</div></td><td style="text-align:right">'+D.badge(m.done?'b-green':(m.date<=T?'b-amber':'b-gray'),m.date)+'</td></tr>';}).join('')+'</tbody></table></div>';
+      return h;
+    },
+    proj:function(DB){
+      var h=D.toolbar('New project','pnew');
+      h+='<table><thead><tr><th>Project</th><th>Client</th><th>Status</th><th>Progress</th><th>Tasks</th></tr></thead><tbody>';
+      DB.projects.forEach(function(p){var tc=DB.tasks.filter(function(t){return t.project===p.name;});var dn=tc.filter(function(t){return t.status==='Done';}).length;h+='<tr><td><b>'+D.esc(p.name)+'</b></td><td>'+D.esc(p.client)+'</td><td>'+D.badge('b-teal',p.status)+'</td><td><div class="bar" style="width:120px"><i style="width:'+p.progress+'%;background:var(--machine)"></i></div><div class="sub-txt">'+p.progress+'%</div></td><td>'+dn+' / '+tc.length+'</td></tr>';});
+      return h+'</tbody></table>';
+    },
+    tasks:function(DB){
+      var h='<div class="toolbar"><div class="hint">Click a task’s arrow to move it across the board.</div><button class="btn btn-pri btn-sm" data-act="tnew">+ New task</button></div><div class="kanban">';
+      ['To do','Doing','Done'].forEach(function(st){var ts=DB.tasks.filter(function(t){return t.status===st;});
+        h+='<div class="kcol"><h4><span>'+st+'</span><span>'+ts.length+'</span></h4>'+ts.map(function(t){var od=t.status!=='Done'&&t.due<=T;return '<div class="kcard"><b>'+D.esc(t.title)+'</b><div class="sub-txt">'+D.esc(t.project)+' · '+D.esc(t.owner)+'</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">'+D.badge(od?'b-red':'b-gray',t.due)+'<button class="ibtn" data-act="tmove" data-id="'+t.id+'">'+(st==='Done'?'↺':'→')+'</button></div></div>';}).join('')+'</div>';});
+      return h+'</div>';
+    },
+    mile:function(DB){
+      var h='<table><thead><tr><th>Milestone</th><th>Project</th><th>Date</th><th>Status</th><th></th></tr></thead><tbody>';
+      DB.milestones.slice().sort(function(a,b){return a.date.localeCompare(b.date);}).forEach(function(m){h+='<tr><td><b>'+D.esc(m.title)+'</b></td><td>'+D.esc(m.project)+'</td><td>'+D.esc(m.date)+'</td><td>'+D.badge(m.done?'b-green':(m.date<=T?'b-amber':'b-gray'),m.done?'Done':(m.date<=T?'Due':'Scheduled'))+'</td><td class="row-actions">'+(!m.done?'<button class="ibtn" data-act="mdone" data-id="'+m.id+'">Mark done</button>':'')+'</td></tr>';});
+      return h+'</tbody></table>';
+    }
+  },
+  actions:{
+    pnew:function(){var html='<h3>New project</h3><div class="form-grid">'+D.field('Name','p-name','')+D.field('Client','p-client','')+'</div><div class="modal-foot"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-pri" id="p-save">Create</button></div>';
+      var bg=D.openModal(html);bg.querySelector('#p-save').addEventListener('click',function(){var n=D.val(bg,'p-name').trim();if(!n){D.toast('Enter a name');return;}D.upsert('projects',{id:D.uid('pj'),name:n,client:D.val(bg,'p-client'),status:'Active',progress:0});bg.remove();D.toast('Project created');});},
+    tnew:function(){var prs=D.coll('projects').map(function(p){return p.name;});var html='<h3>New task</h3><div class="form-grid">'+'<div class="fld"><label>Project</label><select id="t-proj">'+prs.map(function(n){return '<option>'+D.esc(n)+'</option>';}).join('')+'</select></div>'+D.field('Owner','t-own','')+D.field('Due date','t-due',D.addDays(T,3),'date')+D.textField('Task','t-title','')+'</div><div class="modal-foot"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-pri" id="t-save">Add</button></div>';
+      var bg=D.openModal(html);bg.querySelector('#t-save').addEventListener('click',function(){var ti=D.val(bg,'t-title').trim();if(!ti){D.toast('Enter the task');return;}D.upsert('tasks',{id:D.uid('t'),project:D.val(bg,'t-proj'),title:ti,owner:D.val(bg,'t-own')||'—',status:'To do',due:D.val(bg,'t-due')});bg.remove();D.toast('Task added');});},
+    tmove:function(id){var t=D.find('tasks',id);if(!t)return;var order=['To do','Doing','Done'];t.status=order[(order.indexOf(t.status)+1)%3];D.upsert('tasks',t);},
+    mdone:function(id){var m=D.find('milestones',id);if(!m)return;m.done=true;D.upsert('milestones',m);D.toast('Milestone reached');}
+  }
+});
+</script>
+</html>

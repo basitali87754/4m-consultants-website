@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4M MRP Demo</title><link rel="stylesheet" href="kit.css"></head><body></body>
+<script src="kit.js"></script>
+<script>
+var T=D.today();
+function requirements(DB){
+  var req={};
+  DB.demand.forEach(function(d){
+    var p=DB.products.filter(function(x){return x.name===d.product;})[0]; if(!p)return;
+    p.bom.forEach(function(b){ req[b.mat]=(req[b.mat]||0)+b.qty*Number(d.qty||0); });
+  });
+  return req;
+}
+D.boot({
+  key:'4m_mrp_demo_v1', code:'MRP', name:'Material Resource Planning',
+  sub:'Explode demand through the BOM, net off stock, and get a purchase plan',
+  nav:[{k:'dash',label:'Dashboard'},{k:'demand',label:'Demand'},{k:'mat',label:'Materials'},{k:'plan',label:'Purchase Plan'}],
+  seed:{
+    products:[
+      {id:'pr1',name:'PVC Pipe 110mm',bom:[{mat:'PVC Resin K-67',qty:3.2},{mat:'Calcium Carbonate (filler)',qty:1.1},{mat:'White Masterbatch',qty:0.05}]},
+      {id:'pr2',name:'PVC Elbow 90°',bom:[{mat:'PVC Resin K-67',qty:0.18},{mat:'Calcium Carbonate (filler)',qty:0.06}]},
+      {id:'pr3',name:'PPRC Pipe 25mm',bom:[{mat:'PPRC Granules',qty:0.22}]}
+    ],
+    materials:[
+      {id:'m1',name:'PVC Resin K-67',onhand:150,unit:'kg',rate:255,lead:'7 days'},
+      {id:'m2',name:'Calcium Carbonate (filler)',onhand:4200,unit:'kg',rate:65,lead:'3 days'},
+      {id:'m3',name:'White Masterbatch',onhand:380,unit:'kg',rate:420,lead:'10 days'},
+      {id:'m4',name:'PPRC Granules',onhand:900,unit:'kg',rate:480,lead:'14 days'}
+    ],
+    demand:[
+      {id:'d1',product:'PVC Pipe 110mm',qty:500,due:D.addDays(T,7)},
+      {id:'d2',product:'PVC Elbow 90°',qty:2000,due:D.addDays(T,10)},
+      {id:'d3',product:'PPRC Pipe 25mm',qty:6000,due:D.addDays(T,14)}
+    ]
+  },
+  views:{
+    dash:function(DB){
+      var req=requirements(DB);
+      var shorts=DB.materials.filter(function(m){return (req[m.name]||0)>m.onhand;});
+      var poval=shorts.reduce(function(a,m){return a+((req[m.name]||0)-m.onhand)*m.rate;},0);
+      var h='<div class="kpis">'+D.kpi('man','Open demand',DB.demand.length,'production orders')+D.kpi('ink','Materials short',shorts.length,DB.materials.length+' materials')+D.kpi('material','Suggested PO value',D.money(poval),'to cover shortages')+D.kpi('machine','Products',DB.products.length,'with BOM')+'</div>';
+      var mx=Math.max.apply(null,DB.materials.map(function(m){return Math.max(req[m.name]||0,m.onhand);}).concat([1]));
+      h+='<div class="panel"><h3>Requirement vs stock on hand</h3><div class="bars">'+DB.materials.map(function(m){var r=req[m.name]||0;var col=r>m.onhand?'var(--bad)':'var(--ok)';return D.barRow(m.name,r,mx,col,r+' / '+m.onhand);}).join('')+'</div><div class="hint" style="margin-top:8px">Red = required more than on hand. Add demand to see the plan change.</div></div>';
+      if(shorts.length) h+='<div class="panel"><h3>Shortages to purchase</h3><table><thead><tr><th>Material</th><th class="num">Short by</th><th class="num">Value</th><th>Lead time</th></tr></thead><tbody>'+shorts.map(function(m){var s=(req[m.name]||0)-m.onhand;return '<tr><td>'+D.esc(m.name)+'</td><td class="num">'+Math.ceil(s)+' '+D.esc(m.unit)+'</td><td class="num">'+D.money(Math.ceil(s)*m.rate)+'</td><td>'+D.esc(m.lead)+'</td></tr>';}).join('')+'</tbody></table></div>';
+      else h+='<div class="panel"><h3>Shortages</h3><div class="hint">All materials are covered for current demand. 🎉</div></div>';
+      return h;
+    },
+    demand:function(DB){
+      var h=D.toolbar('Add demand','dnew');
+      h+='<table><thead><tr><th>Product</th><th class="num">Qty</th><th>Due</th><th></th></tr></thead><tbody>';
+      DB.demand.forEach(function(d){h+='<tr><td><b>'+D.esc(d.product)+'</b></td><td class="num">'+d.qty+'</td><td>'+D.esc(d.due)+'</td><td class="row-actions"><button class="ibtn del" data-act="ddel" data-id="'+d.id+'">Del</button></td></tr>';});
+      h+='</tbody></table><div class="panel" style="margin-top:18px"><h3>Bills of material</h3><table><thead><tr><th>Product</th><th>Material (per unit)</th></tr></thead><tbody>'+DB.products.map(function(p){return '<tr><td><b>'+D.esc(p.name)+'</b></td><td>'+p.bom.map(function(b){return D.esc(b.mat)+' × '+b.qty;}).join(' · ')+'</td></tr>';}).join('')+'</tbody></table></div>';
+      return h;
+    },
+    mat:function(DB){
+      var req=requirements(DB);
+      var h='<table><thead><tr><th>Material</th><th class="num">On hand</th><th class="num">Required</th><th class="num">Balance</th><th>Coverage</th><th class="num">Rate</th></tr></thead><tbody>';
+      DB.materials.forEach(function(m){var r=req[m.name]||0;var bal=m.onhand-r;h+='<tr><td><b>'+D.esc(m.name)+'</b></td><td class="num">'+m.onhand+' '+D.esc(m.unit)+'</td><td class="num">'+Math.round(r)+'</td><td class="num">'+Math.round(bal)+'</td><td>'+D.badge(bal>=0?'b-green':'b-red',bal>=0?'Covered':'Short')+'</td><td class="num">'+D.money(m.rate)+'</td></tr>';});
+      return h+'</tbody></table>';
+    },
+    plan:function(DB){
+      var req=requirements(DB);
+      var shorts=DB.materials.filter(function(m){return (req[m.name]||0)>m.onhand;});
+      if(!shorts.length) return '<div class="empty">No purchases needed — demand is fully covered by stock.</div>';
+      var tot=0;
+      var h='<div class="hint" style="margin-bottom:12px">Suggested purchase orders to cover the current demand, ordered by lead time.</div><table><thead><tr><th>Material</th><th class="num">Suggested PO qty</th><th>Lead time</th><th class="num">Value</th><th></th></tr></thead><tbody>';
+      shorts.forEach(function(m){var q=Math.ceil((req[m.name]||0)-m.onhand);var v=q*m.rate;tot+=v;h+='<tr><td><b>'+D.esc(m.name)+'</b></td><td class="num">'+q+' '+D.esc(m.unit)+'</td><td>'+D.esc(m.lead)+'</td><td class="num">'+D.money(v)+'</td><td class="row-actions"><button class="ibtn" data-act="poraise" data-id="'+m.id+'">Raise PO</button></td></tr>';});
+      h+='<tr><td colspan="3" style="text-align:right;font-weight:800">Total</td><td class="num" style="font-weight:800">'+D.money(tot)+'</td><td></td></tr>';
+      return h+'</tbody></table>';
+    }
+  },
+  actions:{
+    dnew:function(){var prods=D.coll('products').map(function(p){return p.name;});var html='<h3>Add demand</h3><div class="form-grid">'+'<div class="fld"><label>Product</label><select id="d-prod">'+prods.map(function(n){return '<option>'+D.esc(n)+'</option>';}).join('')+'</select></div>'+D.field('Quantity','d-qty',100,'number')+D.field('Due date','d-due',D.addDays(T,10),'date')+'</div><div class="modal-foot"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-pri" id="d-save">Add</button></div>';
+      var bg=D.openModal(html);bg.querySelector('#d-save').addEventListener('click',function(){var q=Number(D.val(bg,'d-qty'))||0;if(q<=0){D.toast('Enter a quantity');return;}D.upsert('demand',{id:D.uid('d'),product:D.val(bg,'d-prod'),qty:q,due:D.val(bg,'d-due')});bg.remove();D.toast('Demand added — plan updated');});},
+    ddel:function(id){D.remove('demand',id);},
+    poraise:function(id){var m=D.find('materials',id);if(!m)return;var req=requirements(D.DB());var q=Math.ceil((req[m.name]||0)-m.onhand);if(q>0){m.onhand+=q;D.upsert('materials',m);D.toast('PO raised for '+q+' '+m.unit+' '+m.name);}}
+  }
+});
+</script>
+</html>
